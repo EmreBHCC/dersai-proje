@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_bottom_navigation_bar.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../courses/presentation/providers/courses_providers.dart';
 import '../../../courses/presentation/screens/course_detail_screen.dart';
-import '../../../courses/presentation/screens/courses_screen.dart';
 import '../../../detection/presentation/screens/image_source_screen.dart';
 import '../../../exams/presentation/providers/exams_providers.dart';
 import '../../../exams/presentation/screens/exam_detail_screen.dart';
-import '../../../exams/presentation/screens/exams_screen.dart';
 import '../../../notes/presentation/screens/voice_note_screen.dart';
-import '../../../profile/presentation/screens/profile_screen.dart';
 import '../providers/homepage_providers.dart';
 import '../widgets/courses_section.dart';
 import '../widgets/homepage_header.dart';
@@ -21,45 +17,14 @@ import '../widgets/recent_notes_section.dart';
 import '../widgets/todays_summary_card.dart';
 import 'how_it_works_screen.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  int _selectedNavIndex = 0;
-
-  static const List<AppBottomNavItem> _navItems = [
-    AppBottomNavItem(
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-      label: 'Anasayfa',
-    ),
-    AppBottomNavItem(
-      icon: Icons.event_note_outlined,
-      activeIcon: Icons.event_note_rounded,
-      label: 'Sınavlarım',
-    ),
-    AppBottomNavItem(
-      icon: Icons.menu_book_outlined,
-      activeIcon: Icons.menu_book_rounded,
-      label: 'Dersler',
-    ),
-    AppBottomNavItem(
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      label: 'Profil',
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final userFirstName = ref.watch(userFirstNameProvider);
     final todaysSummary = ref.watch(todaysSummaryProvider);
     final quickActions = ref.watch(quickActionsProvider);
-    
     final courses = ref.watch(coursesProvider);
     final nearestExam = ref.watch(upcomingExamsProvider).first;
 
@@ -153,31 +118,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
           ],
         ),
-      ),
-      bottomNavigationBar: AppBottomNavigationBar(
-        items: _navItems,
-        currentIndex: _selectedNavIndex,
-        onItemSelected: (index) {
-          if (index == 1) {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const ExamsScreen()));
-            return;
-          }
-          if (index == 2) {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const CoursesScreen()));
-            return;
-          }
-          if (index == 3) {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-            return;
-          }
-          setState(() => _selectedNavIndex = index);
-        },
       ),
     );
   }
