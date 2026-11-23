@@ -16,9 +16,12 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onPrimary = Colors.white;
+    final isDark = theme.brightness == Brightness.dark;
+    final headerColor =
+        isDark ? theme.colorScheme.surface : theme.colorScheme.primary;
 
     return Container(
-      color: theme.colorScheme.primary,
+      color: headerColor,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -48,7 +51,10 @@ class ProfileHeader extends StatelessWidget {
               SizedBox(height: AppSpacing.md),
               Row(
                 children: [
-                  _ProfileAvatar(initials: profile.initials),
+                  _ProfileAvatar(
+                    initials: profile.initials,
+                    borderColor: headerColor,
+                  ),
                   SizedBox(width: AppSpacing.md - 2.w),
                   Expanded(
                     child: Column(
@@ -112,13 +118,13 @@ class _HeaderIconButton extends StatelessWidget {
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.initials});
+  const _ProfileAvatar({required this.initials, required this.borderColor});
 
   final String initials;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final appColors = context.appColors;
 
     return SizedBox(
@@ -148,7 +154,7 @@ class _ProfileAvatar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: appColors.warning,
                 shape: BoxShape.circle,
-                border: Border.all(color: theme.colorScheme.primary, width: 2),
+                border: Border.all(color: borderColor, width: 2),
               ),
               child: Icon(
                 Icons.local_fire_department_rounded,
