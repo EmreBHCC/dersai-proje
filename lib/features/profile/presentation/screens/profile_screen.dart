@@ -4,11 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_bottom_navigation_bar.dart';
 import '../../../auth/presentation/providers/user_session_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
-import '../../../courses/presentation/screens/courses_screen.dart';
-import '../../../exams/presentation/screens/exams_screen.dart';
 import '../../data/mock/profile_mock_data.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/premium_banner.dart';
@@ -23,50 +20,6 @@ import '../widgets/weekly_streak_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
-
-  static const int _navIndex = 3;
-
-  static const List<AppBottomNavItem> _navItems = [
-    AppBottomNavItem(
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-      label: 'Anasayfa',
-    ),
-    AppBottomNavItem(
-      icon: Icons.event_note_outlined,
-      activeIcon: Icons.event_note_rounded,
-      label: 'Sınavlarım',
-    ),
-    AppBottomNavItem(
-      icon: Icons.menu_book_outlined,
-      activeIcon: Icons.menu_book_rounded,
-      label: 'Dersler',
-    ),
-    AppBottomNavItem(
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      label: 'Profil',
-    ),
-  ];
-
-  void _onNavSelected(BuildContext context, int index) {
-    if (index == _navIndex) return;
-    if (index == 0) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      return;
-    }
-    if (index == 1) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => const ExamsScreen()));
-      return;
-    }
-    if (index == 2) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => const CoursesScreen()));
-    }
-  }
 
   void _logout(BuildContext context, WidgetRef ref) {
     ref.read(userSessionProvider.notifier).signOut();
@@ -86,14 +39,17 @@ class ProfileScreen extends ConsumerWidget {
     final settings = ref.watch(settingsEntriesProvider);
 
     final theme = Theme.of(context);
+    final headerColor = theme.brightness == Brightness.dark
+        ? theme.colorScheme.surface
+        : theme.colorScheme.primary;
 
     return profileAsync.when(
       loading: () => Scaffold(
-        backgroundColor: theme.colorScheme.primary,
+        backgroundColor: headerColor,
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (error, stack) => Scaffold(
-        backgroundColor: theme.colorScheme.primary,
+        backgroundColor: headerColor,
         body: Center(child: Text('Bir hata oluştu: $error')),
       ),
       data: (profile) {
@@ -102,7 +58,7 @@ class ProfileScreen extends ConsumerWidget {
             weeklyStreakAsync.value ?? ProfileMockData.weeklyStreak;
 
         return Scaffold(
-          backgroundColor: theme.colorScheme.primary,
+          backgroundColor: headerColor,
           body: Column(
             children: [
               ProfileHeader(profile: profile),
@@ -163,11 +119,6 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ],
-          ),
-          bottomNavigationBar: AppBottomNavigationBar(
-            items: _navItems,
-            currentIndex: _navIndex,
-            onItemSelected: (index) => _onNavSelected(context, index),
           ),
         );
       },

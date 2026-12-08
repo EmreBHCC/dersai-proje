@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/supabase_providers.dart';
-import '../../features/homepage/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'main_shell.dart';
 
 class AuthGate extends ConsumerWidget {
   const AuthGate({super.key});
@@ -15,7 +15,7 @@ class AuthGate extends ConsumerWidget {
     return authState.when(
       data: (state) {
         return state.session != null
-            ? const HomeScreen()
+            ? const MainShell()
             : const OnboardingScreen();
       },
       loading: () => const _AuthGateSplash(),
