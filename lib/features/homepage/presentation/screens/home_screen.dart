@@ -2,122 +2,114 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/section_header.dart';
-import '../../../courses/presentation/providers/courses_providers.dart';
-import '../../../courses/presentation/screens/course_detail_screen.dart';
-import '../../../detection/presentation/screens/image_source_screen.dart';
-import '../../../exams/presentation/providers/exams_providers.dart';
-import '../../../exams/presentation/screens/exam_detail_screen.dart';
-import '../../../notes/presentation/screens/voice_note_screen.dart';
+import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../app_tour/presentation/constants/app_tour_targets.dart';
+import '../../../courses/presentation/providers/add_course_providers.dart';
+import '../../../exams/presentation/providers/add_exam_providers.dart';
+import '../../../notes/presentation/providers/note_providers.dart';
 import '../providers/homepage_providers.dart';
-import '../widgets/courses_section.dart';
+import '../widgets/home_overview_card.dart';
+import '../widgets/home_quick_access.dart';
+import '../widgets/homepage_courses.dart';
 import '../widgets/homepage_header.dart';
-import '../widgets/quick_actions_row.dart';
-import '../widgets/recent_notes_section.dart';
-import '../widgets/todays_summary_card.dart';
-import 'how_it_works_screen.dart';
+import '../widgets/homepage_recent_notes.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(noteCountsByCourseProvider);
+    await Future.wait<Object?>([
+      ref.refresh(recentNoteRowsProvider.future),
+      ref.refresh(myCoursesProvider.future),
+      ref.refresh(myExamsProvider.future),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final greeting = ref.watch(greetingProvider);
     final userFirstName = ref.watch(userFirstNameProvider);
-    final todaysSummary = ref.watch(todaysSummaryProvider);
-    final quickActions = ref.watch(quickActionsProvider);
-    final courses = ref.watch(coursesProvider);
-    final nearestExam = ref.watch(upcomingExamsProvider).first;
+    final todaysSubtitle = ref.watch(todaysCoursesSubtitleProvider);
+    final horizontal = EdgeInsets.symmetric(
+      horizontal: AppSpacing.screenPadding,
+    );
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.screenPadding,
-                AppSpacing.sm,
-                AppSpacing.screenPadding,
-                0,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HomepageHeader(
-                      userFirstName: userFirstName,
-                      subtitle: 'Bugün 3 dersin var.',
-                    ),
-                    SizedBox(height: AppSpacing.lg),
-                    const SectionHeader(title: 'Bugünün Özeti'),
-                    SizedBox(height: AppSpacing.md),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ExamDetailScreen(exam: nearestExam),
-                          ),
-                        );
-                      },
-                      child: TodaysSummaryCard(summary: todaysSummary),
-                    ),
-                    SizedBox(height: AppSpacing.xl),
-                  ],
+        child: RefreshIndicator(
+          onRefresh: () => _refresh(ref),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              _AnimatedSliver(
+                index: 0,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenPadding,
+                  AppSpacing.sm,
+                  AppSpacing.screenPadding,
+                  AppSpacing.md,
+                ),
+                child: HomepageHeader(
+                  greeting: greeting,
+                  userFirstName: userFirstName,
+                  subtitle: todaysSubtitle,
                 ),
               ),
-            ),
-            const SliverToBoxAdapter(child: RecentNotesSection()),
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-            SliverPadding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenPadding,
+              _AnimatedSliver(
+                index: 1,
+                padding: horizontal,
+                child: HomeOverviewCard(key: AppTourTargets.summary),
               ),
-              sliver: SliverToBoxAdapter(
-                child: QuickActionsRow(
-                  actions: quickActions,
-                  onActionTap: (action) {
-                    if (action.id == 'scan') {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ImageSourceScreen(),
-                        ),
-                      );
-                    } else if (action.id == 'voice') {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const VoiceNoteScreen(),
-                        ),
-                      );
-                    } else if (action.id == 'how-it-works') {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const HowItWorksScreen(),
-                        ),
-                      );
-                    }
-                  },
+              _AnimatedSliver(
+                index: 2,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenPadding,
+                  AppSpacing.lg,
+                  AppSpacing.screenPadding,
+                  0,
                 ),
+                child: const HomeQuickAccess(),
               ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-            SliverToBoxAdapter(
-              child: CoursesSection(
-                courses: courses,
-                onCourseTap: (course) {
-                  final matched = ref
-                      .read(allCoursesProvider)
-                      .firstWhere((c) => c.id == course.id);
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => CourseDetailScreen(course: matched),
-                    ),
-                  );
-                },
+              _AnimatedSliver(
+                index: 3,
+                padding: EdgeInsets.only(top: AppSpacing.lg),
+                child: const HomepageRecentNotes(),
               ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
-          ],
+              _AnimatedSliver(
+                index: 4,
+                padding: EdgeInsets.only(
+                  top: AppSpacing.lg,
+                  bottom: AppSpacing.xl,
+                ),
+                child: const HomepageCourses(),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _AnimatedSliver extends StatelessWidget {
+  const _AnimatedSliver({
+    required this.index,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final int index;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: padding,
+      sliver: SliverToBoxAdapter(
+        child: FadeSlideIn(delay: FadeSlideIn.staggered(index), child: child),
       ),
     );
   }

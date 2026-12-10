@@ -6,6 +6,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../../../courses/presentation/providers/add_course_providers.dart';
+import '../../../../core/utils/error_messages.dart';
 
 class CourseSelectorField extends ConsumerWidget {
   const CourseSelectorField({
@@ -62,7 +63,7 @@ class CourseSelectorField extends ConsumerWidget {
         );
       },
       loading: () => const LinearProgressIndicator(),
-      error: (error, _) => Text('Dersler yüklenemedi: $error'),
+      error: (error, _) => Text('Dersler yüklenemedi. ${describeError(error)}'),
     );
   }
 }

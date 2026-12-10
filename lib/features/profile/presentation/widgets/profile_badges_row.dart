@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
@@ -14,19 +13,16 @@ class ProfileBadgesRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < badges.length; i++) ...[
-          if (i > 0) SizedBox(width: AppSpacing.md),
-          _BadgeItem(badge: badges[i]),
-        ],
-      ],
+    return Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.md,
+      children: [for (final badge in badges) _BadgeTile(badge: badge)],
     );
   }
 }
 
-class _BadgeItem extends StatelessWidget {
-  const _BadgeItem({required this.badge});
+class _BadgeTile extends StatelessWidget {
+  const _BadgeTile({required this.badge});
 
   final ProfileBadge badge;
 
@@ -34,37 +30,35 @@ class _BadgeItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
-
     final accent = badge.unlocked
         ? theme.colorScheme.primary
         : appColors.textTertiary;
-    final background = badge.unlocked
-        ? theme.colorScheme.primary.withValues(alpha: 0.12)
-        : appColors.surfaceMuted;
 
     return SizedBox(
-      width: 58.w,
+      width: 72.w,
       child: Column(
         children: [
           Container(
-            width: 50.w,
-            height: 50.w,
-            alignment: Alignment.center,
+            width: 52.w,
+            height: 52.w,
             decoration: BoxDecoration(
-              color: background,
-              borderRadius: BorderRadius.circular(AppRadius.md - 2.r),
+              shape: BoxShape.circle,
+              color: badge.unlocked
+                  ? accent.withValues(alpha: 0.14)
+                  : appColors.surfaceMuted,
             ),
-            child: Icon(badge.icon, size: 22.sp, color: accent),
+            child: Icon(badge.icon, size: 24.sp, color: accent),
           ),
           SizedBox(height: 6.h),
           Text(
             badge.label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
             style: AppTextStyles.metadata(
-              appColors.textSecondary,
-            ).copyWith(fontSize: 10.sp, fontWeight: FontWeight.w500),
+              badge.unlocked
+                  ? theme.colorScheme.onSurface
+                  : appColors.textTertiary,
+            ),
           ),
         ],
       ),

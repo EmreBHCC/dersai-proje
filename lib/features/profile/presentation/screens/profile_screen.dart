@@ -4,12 +4,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_text_styles.dart';
+import '../../../../app/theme/app_theme_extension.dart';
 import '../../../auth/presentation/providers/user_session_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
-import '../../data/mock/profile_mock_data.dart';
+import '../../../homepage/presentation/providers/homepage_providers.dart';
+import '../../../focus/presentation/providers/focus_providers.dart';
+import '../../../focus/presentation/widgets/focus_summary_card.dart';
+import '../constants/profile_settings.dart';
+import '../providers/profile_goal_providers.dart';
 import '../providers/profile_providers.dart';
-import '../widgets/premium_banner.dart';
+import '../widgets/ai_usage_card.dart';
+import '../widgets/profile_accent_card.dart';
 import '../widgets/profile_badges_row.dart';
+import '../widgets/profile_goal_card.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_logout_button.dart';
 import '../widgets/profile_section_label.dart';
@@ -17,6 +25,7 @@ import '../widgets/profile_settings_card.dart';
 import '../widgets/recent_activity_card.dart';
 import '../widgets/subject_distribution_card.dart';
 import '../widgets/weekly_streak_card.dart';
+import '../../../../core/utils/error_messages.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -32,49 +41,24 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
-    final weeklyStreakAsync = ref.watch(weeklyStreakProvider);
-    final subjectsAsync = ref.watch(subjectDistributionProvider);
-    final badges = ref.watch(profileBadgesProvider);
-    final activities = ref.watch(recentActivityProvider);
-    final settings = ref.watch(settingsEntriesProvider);
-
+    final fullName = ref.watch(userFullNameProvider);
+    final profile =
+        profileAsync.valueOrNull ?? buildProfilePlaceholder(fullName);
     final theme = Theme.of(context);
     final headerColor = theme.brightness == Brightness.dark
         ? theme.colorScheme.surface
         : theme.colorScheme.primary;
 
-    return profileAsync.when(
-      loading: () => Scaffold(
-        backgroundColor: headerColor,
-        body: const Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, stack) => Scaffold(
-        backgroundColor: headerColor,
-        body: Center(child: Text('Bir hata oluştu: $error')),
-      ),
-      data: (profile) {
-        final subjects = subjectsAsync.value ?? [];
-        final weeklyStreak =
-            weeklyStreakAsync.value ?? ProfileMockData.weeklyStreak;
-
-        return Scaffold(
-          backgroundColor: headerColor,
-          body: Column(
-            children: [
-              ProfileHeader(profile: profile),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: theme.scaffoldBackgroundColor,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppRadius.lg),
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppRadius.lg),
-                    ),
-                    child: ListView(
+    return Scaffold(
+      backgroundColor: headerColor,
+      body: Column(
+        children: [
+          ProfileHeader(profile: profile),
+          Expanded(
+            child: _ProfileSheet(
+              child: profileAsync.hasError && !profileAsync.hasValue
+                  ? _ProfileError(error: profileAsync.error!)
+                  : ListView(
                       padding: EdgeInsets.fromLTRB(
                         AppSpacing.screenPadding,
                         AppSpacing.lg,
@@ -82,46 +66,166 @@ class ProfileScreen extends ConsumerWidget {
                         AppSpacing.xl,
                       ),
                       children: [
-                        ProfileSectionLabel(
-                          title: 'Bu Hafta',
-                          actionLabel: 'Geçmiş →',
-                          onActionTap: () {},
+                        const _WeeklyStreakSection(),
+                        const _ProfileSection(
+                          title: 'Haftalık Hedef',
+                          child: ProfileGoalCard(),
                         ),
-                        SizedBox(height: AppSpacing.sm + 2.h),
-                        WeeklyStreakCard(streak: weeklyStreak),
-                        SizedBox(height: AppSpacing.lg),
-                        const ProfileSectionLabel(title: 'Derslere Göre Dağılım'),
-                        SizedBox(height: AppSpacing.sm + 2.h),
-                        SubjectDistributionCard(subjects: subjects),
-                        SizedBox(height: AppSpacing.lg),
-                        ProfileSectionLabel(
-                          title: 'Rozetler',
-                          actionLabel: 'Tümü →',
-                          onActionTap: () {},
+                        const _FocusSection(),
+                        const _ProfileSection(
+                          title: 'Günlük Yapay Zeka Hakkı',
+                          child: AiUsageCard(),
                         ),
-                        SizedBox(height: AppSpacing.sm + 2.h),
-                        ProfileBadgesRow(badges: badges),
-                        SizedBox(height: AppSpacing.lg),
-                        const ProfileSectionLabel(title: 'Son Etkinlik'),
-                        SizedBox(height: AppSpacing.sm + 2.h),
-                        RecentActivityCard(activities: activities),
-                        SizedBox(height: AppSpacing.lg),
+                        const _SubjectDistributionSection(),
+                        const _BadgesSection(),
+                        const _RecentActivitySection(),
                         const ProfileSectionLabel(title: 'Ayarlar'),
                         SizedBox(height: AppSpacing.sm + 2.h),
-                        ProfileSettingsCard(entries: settings),
-                        SizedBox(height: AppSpacing.md),
-                        PremiumBanner(onTap: () {}),
+                        const ProfileSettingsCard(
+                          entries: ProfileSettings.entries,
+                        ),
+                        SizedBox(height: AppSpacing.sm + 2.h),
+                        const ProfileAccentCard(),
                         SizedBox(height: AppSpacing.md),
                         ProfileLogoutButton(onTap: () => _logout(context, ref)),
                       ],
                     ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileError extends StatelessWidget {
+  const _ProfileError({required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.screenPadding),
+        child: Text(
+          'Profil yüklenemedi. ${describeError(error)}',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.body(context.appColors.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileSheet extends StatelessWidget {
+  const _ProfileSheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.vertical(top: Radius.circular(AppRadius.lg));
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: radius,
+      ),
+      child: ClipRRect(borderRadius: radius, child: child),
+    );
+  }
+}
+
+class _WeeklyStreakSection extends ConsumerWidget {
+  const _WeeklyStreakSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final streak = ref.watch(weeklyStreakProvider).valueOrNull;
+    if (streak == null) return const SizedBox.shrink();
+
+    return _ProfileSection(
+      title: 'Bu Hafta',
+      child: WeeklyStreakCard(streak: streak),
+    );
+  }
+}
+
+class _SubjectDistributionSection extends ConsumerWidget {
+  const _SubjectDistributionSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final subjects = ref.watch(subjectDistributionProvider).valueOrNull;
+    if (subjects == null || subjects.isEmpty) return const SizedBox.shrink();
+
+    return _ProfileSection(
+      title: 'Derslere Göre Dağılım',
+      child: SubjectDistributionCard(subjects: subjects),
+    );
+  }
+}
+
+class _RecentActivitySection extends ConsumerWidget {
+  const _RecentActivitySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activities = ref.watch(recentActivityProvider).valueOrNull;
+    if (activities == null || activities.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return _ProfileSection(
+      title: 'Son Etkinlik',
+      child: RecentActivityCard(activities: activities),
+    );
+  }
+}
+
+class _FocusSection extends ConsumerWidget {
+  const _FocusSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _ProfileSection(
+      title: 'Odak Süresi',
+      child: FocusSummaryCard(summary: ref.watch(focusSummaryProvider)),
+    );
+  }
+}
+
+class _BadgesSection extends ConsumerWidget {
+  const _BadgesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _ProfileSection(
+      title: 'Rozetler',
+      child: ProfileBadgesRow(badges: ref.watch(profileBadgesProvider)),
+    );
+  }
+}
+
+class _ProfileSection extends StatelessWidget {
+  const _ProfileSection({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfileSectionLabel(title: title),
+          SizedBox(height: AppSpacing.sm + 2.h),
+          child,
+        ],
+      ),
     );
   }
 }

@@ -15,7 +15,9 @@ class KeywordChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
-    final color = highlighted ? theme.colorScheme.primary : appColors.textSecondary;
+    final color = highlighted
+        ? theme.colorScheme.primary
+        : appColors.textSecondary;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
@@ -24,13 +26,15 @@ class KeywordChip extends StatelessWidget {
             ? theme.colorScheme.primary.withValues(alpha: 0.12)
             : appColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: highlighted ? Border.all(color: theme.colorScheme.primary) : null,
+        border: highlighted
+            ? Border.all(color: theme.colorScheme.primary)
+            : null,
       ),
       child: Text(
         label,
-        style: AppTextStyles.metadata(color).copyWith(
-          fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
-        ),
+        style: AppTextStyles.metadata(
+          color,
+        ).copyWith(fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600),
       ),
     );
   }

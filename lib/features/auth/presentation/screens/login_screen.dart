@@ -5,10 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../providers/user_session_provider.dart';
 import '../widgets/auth_brand_header.dart';
-import '../widgets/auth_field_label.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
-import '../widgets/auth_text_field.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import 'email_verification_screen.dart';
 import 'signup_screen.dart';
 
@@ -38,14 +37,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
       if (!mounted) return;
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => EmailVerificationScreen(email: email)),
+        MaterialPageRoute(
+          builder: (_) => EmailVerificationScreen(email: email),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
       final message = e.toString().replaceFirst('Exception: ', '');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -78,24 +79,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         SizedBox(height: 4.h),
         Text(
           'Devam etmek için giriş yap',
-          style: TextStyle(fontSize: 13.sp, color: appColors.textSecondary),
+          style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
         ),
         SizedBox(height: 24.h),
-        const AuthFieldLabel('E-posta'),
-        AuthTextField(
+        AppTextField(
+          label: 'E-posta',
           controller: _emailController,
           hintText: 'ornek@mail.com',
           icon: Icons.mail_outline_rounded,
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
         ),
-        
-      
+
         const Spacer(),
         SizedBox(height: 20.h),
         AuthPrimaryButton(
           label: _isLoading ? 'Gönderiliyor...' : 'Doğrulama Kodu Gönder',
-          onPressed: _isLoading ? () {} : () { _goToVerification(); },
+          onPressed: _isLoading
+              ? () {}
+              : () {
+                  _goToVerification();
+                },
         ),
         SizedBox(height: 22.h),
         Center(
@@ -105,7 +109,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Text.rich(
               TextSpan(
                 text: 'Hesabın yok mu? ',
-                style: TextStyle(fontSize: 12.sp, color: appColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 13.5.sp,
+                  color: appColors.textSecondary,
+                ),
                 children: [
                   TextSpan(
                     text: 'Kayıt ol',

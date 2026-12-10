@@ -1,3 +1,5 @@
+import '../../../../core/utils/turkish_date_formatter.dart';
+
 class CourseModel {
   const CourseModel({
     this.id,
@@ -21,6 +23,12 @@ class CourseModel {
   final String? derslik;
   final DateTime? createdAt;
 
+  bool isHeldOn(DateTime date) {
+    final value = gun;
+    if (value == null || value.isEmpty) return false;
+    return TurkishDateFormatter.mentionsWeekday(value, date);
+  }
+
   factory CourseModel.fromJson(Map<String, dynamic> json) {
     return CourseModel(
       id: json['id']?.toString(),
@@ -42,7 +50,7 @@ class CourseModel {
       'ders_adi': dersAdi,
       if (dersHocasi != null && dersHocasi!.isNotEmpty)
         'ders_hocasi': dersHocasi,
-           if (kredi != null) 'kredi': kredi,
+      if (kredi != null) 'kredi': kredi,
       if (haftalikSaat != null) 'haftalik_saat': haftalikSaat,
       if (gun != null && gun!.isNotEmpty) 'gun': gun,
       if (derslik != null && derslik!.isNotEmpty) 'derslik': derslik,

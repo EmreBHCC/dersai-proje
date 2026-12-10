@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
-import '../../../../app/theme/app_theme_extension.dart';
 import '../../domain/models/user_profile.dart';
 
 class ProfileHeader extends StatelessWidget {
@@ -15,10 +13,10 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final onPrimary = Colors.white;
     final isDark = theme.brightness == Brightness.dark;
-    final headerColor =
-        isDark ? theme.colorScheme.surface : theme.colorScheme.primary;
+    final headerColor = isDark
+        ? theme.colorScheme.surface
+        : theme.colorScheme.primary;
 
     return Container(
       color: headerColor,
@@ -27,7 +25,7 @@ class ProfileHeader extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.screenPadding,
-            AppSpacing.sm,
+            AppSpacing.lg,
             AppSpacing.screenPadding,
             AppSpacing.lg,
           ),
@@ -35,61 +33,14 @@ class ProfileHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  _HeaderIconButton(
-                    icon: Icons.notifications_none_rounded,
-                    onTap: () {},
-                  ),
-                  SizedBox(width: AppSpacing.md),
-                  _HeaderIconButton(
-                    icon: Icons.wb_sunny_outlined,
-                    onTap: () {},
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  _ProfileAvatar(
-                    initials: profile.initials,
-                    borderColor: headerColor,
-                  ),
+                  _ProfileAvatar(initials: profile.initials),
                   SizedBox(width: AppSpacing.md - 2.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          profile.fullName,
-                          style: AppTextStyles.sectionTitle(
-                            onPrimary,
-                          ).copyWith(fontSize: 19.sp),
-                        ),
-                        SizedBox(height: 6.h),
-                        _VerifiedChip(label: profile.verifiedLabel),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: _ProfileIdentity(profile: profile)),
                 ],
               ),
               SizedBox(height: AppSpacing.lg - 2.h),
-              Container(
-                padding: EdgeInsets.only(top: AppSpacing.md),
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: onPrimary.withValues(alpha: 0.15)),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final stat in profile.stats)
-                      _HeaderStat(value: stat.value, label: stat.label),
-                  ],
-                ),
-              ),
+              _ProfileStatsRow(profile: profile),
             ],
           ),
         ),
@@ -98,107 +49,79 @@ class ProfileHeader extends StatelessWidget {
   }
 }
 
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({required this.icon, required this.onTap});
+class _ProfileIdentity extends StatelessWidget {
+  const _ProfileIdentity({required this.profile});
 
-  final IconData icon;
-  final VoidCallback onTap;
+  final UserProfile profile;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Padding(
-        padding: EdgeInsets.all(2.w),
-        child: Icon(icon, size: 20.sp, color: Colors.white),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          profile.fullName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.sectionTitle(
+            Colors.white,
+          ).copyWith(fontSize: 21.sp),
+        ),
+        if (profile.email.isNotEmpty) ...[
+          SizedBox(height: 4.h),
+          Text(
+            profile.email,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.metadata(Colors.white.withValues(alpha: 0.75)),
+          ),
+        ],
+      ],
     );
   }
 }
 
 class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.initials, required this.borderColor});
+  const _ProfileAvatar({required this.initials});
 
   final String initials;
-  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
-    final appColors = context.appColors;
-
-    return SizedBox(
+    return Container(
       width: 60.w,
       height: 60.w,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 60.w,
-            height: 60.w,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5),
-            ),
-            child: Text(initials, style: AppTextStyles.statValue(Colors.white)),
-          ),
-          Positioned(
-            bottom: -2.h,
-            right: -2.w,
-            child: Container(
-              width: 22.w,
-              height: 22.w,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: appColors.warning,
-                shape: BoxShape.circle,
-                border: Border.all(color: borderColor, width: 2),
-              ),
-              child: Icon(
-                Icons.local_fire_department_rounded,
-                size: 12.sp,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2.5),
       ),
+      child: Text(initials, style: AppTextStyles.statValue(Colors.white)),
     );
   }
 }
 
-class _VerifiedChip extends StatelessWidget {
-  const _VerifiedChip({required this.label});
+class _ProfileStatsRow extends StatelessWidget {
+  const _ProfileStatsRow({required this.profile});
 
-  final String label;
+  final UserProfile profile;
 
   @override
   Widget build(BuildContext context) {
-    final appColors = context.appColors;
-
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      padding: EdgeInsets.only(top: AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+        ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.check_circle_rounded,
-            size: 12.sp,
-            color: appColors.success,
-          ),
-          SizedBox(width: 4.w),
-          Text(
-            label,
-            style: AppTextStyles.metadata(
-              Colors.white,
-            ).copyWith(fontSize: 11.sp),
-          ),
+          for (final stat in profile.stats)
+            _HeaderStat(value: stat.value, label: stat.label),
         ],
       ),
     );
@@ -222,7 +145,7 @@ class _HeaderStat extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTextStyles.metadata(
             Colors.white.withValues(alpha: 0.7),
-          ).copyWith(fontSize: 10.sp, height: 1.25),
+          ).copyWith(fontSize: 12.sp, height: 1.25),
         ),
       ],
     );

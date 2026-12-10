@@ -46,12 +46,12 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     success: AppColors.success,
     warning: AppColors.warning,
     courseColors: [
-      AppColors.courseBlue,
-      AppColors.coursePurple,
-      AppColors.courseOrange,
-      AppColors.courseGreen,
-      AppColors.coursePink,
-      AppColors.courseTeal,
+      AppColors.darkCourseBlue,
+      AppColors.darkCoursePurple,
+      AppColors.darkCourseOrange,
+      AppColors.darkCourseGreen,
+      AppColors.darkCoursePink,
+      AppColors.darkCourseTeal,
     ],
   );
 

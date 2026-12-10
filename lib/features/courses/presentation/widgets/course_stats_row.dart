@@ -59,7 +59,11 @@ class CourseStatsRow extends StatelessWidget {
 }
 
 class _StatItem extends StatelessWidget {
-  const _StatItem({required this.icon, required this.label, required this.value});
+  const _StatItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   final IconData icon;
   final String label;
@@ -82,8 +86,9 @@ class _StatItem extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.metadata(theme.colorScheme.onSurface)
-                  .copyWith(fontSize: 13.sp, height: 1.2),
+              style: AppTextStyles.metadata(
+                theme.colorScheme.onSurface,
+              ).copyWith(fontSize: 14.sp, height: 1.2),
             ),
           ),
           SizedBox(height: 2.h),

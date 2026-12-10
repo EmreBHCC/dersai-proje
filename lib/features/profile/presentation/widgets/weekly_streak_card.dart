@@ -28,28 +28,50 @@ class WeeklyStreakCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _StreakHeader(streak: streak),
+          SizedBox(height: AppSpacing.md),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                streak.title,
-                style: AppTextStyles.body(
-                  theme.colorScheme.onSurface,
-                ).copyWith(fontWeight: FontWeight.w600),
-              ),
-              Text(
-                streak.statusLabel,
-                style: AppTextStyles.metadata(appColors.warning),
-              ),
+              for (final day in streak.days)
+                Expanded(child: _StreakDayCell(day: day)),
             ],
-          ),
-          SizedBox(height: AppSpacing.md - 2.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [for (final day in streak.days) _StreakDayCell(day: day)],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StreakHeader extends StatelessWidget {
+  const _StreakHeader({required this.streak});
+
+  final WeeklyStreak streak;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final appColors = context.appColors;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            streak.title,
+            style: AppTextStyles.cardTitle(theme.colorScheme.onSurface),
+          ),
+        ),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: appColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Text(
+            streak.statusLabel,
+            style: AppTextStyles.metadata(appColors.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -63,32 +85,37 @@ class _StreakDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
+    final primary = theme.colorScheme.primary;
 
-    final Color fill;
-    if (day.isToday) {
-      fill = appColors.warning;
-    } else if (day.completed) {
-      fill = theme.colorScheme.primary;
-    } else {
-      fill = appColors.surfaceMuted;
-    }
+    final Color fill = day.completed ? primary : appColors.surfaceMuted;
+    final Color contentColor = day.completed
+        ? Colors.white
+        : appColors.textSecondary;
 
     return Column(
       children: [
-        Container(
-          width: 28.w,
-          height: 28.w,
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(AppRadius.sm - 2.r),
-          ),
-        ),
-        SizedBox(height: 5.h),
         Text(
           day.label,
           style: AppTextStyles.metadata(
-            appColors.textTertiary,
-          ).copyWith(fontSize: 10.sp),
+            day.isToday ? primary : appColors.textTertiary,
+          ),
+        ),
+        SizedBox(height: 6.h),
+        Container(
+          width: 36.w,
+          height: 36.w,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: fill,
+            shape: BoxShape.circle,
+            border: day.isToday ? Border.all(color: primary, width: 2) : null,
+          ),
+          child: day.completed
+              ? Icon(Icons.check_rounded, size: 18.sp, color: contentColor)
+              : Text(
+                  '${day.dayNumber}',
+                  style: AppTextStyles.metadata(contentColor),
+                ),
         ),
       ],
     );

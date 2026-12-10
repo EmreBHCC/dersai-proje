@@ -5,10 +5,9 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../widgets/auth_back_button.dart';
 import '../widgets/auth_brand_header.dart';
-import '../widgets/auth_field_label.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
-import '../widgets/auth_text_field.dart';
+import '../../../../core/widgets/app_text_field.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -63,19 +62,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           'Kayıtlı e-posta adresini gir, sana sıfırlama bağlantısı gönderelim.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 13.sp,
+            fontSize: 14.5.sp,
             color: appColors.textSecondary,
             height: 1.4,
           ),
         ),
         SizedBox(height: 24.h),
-        const AuthFieldLabel('E-posta'),
-        AuthTextField(
+        AppTextField(
+          label: 'E-posta',
           controller: _emailController,
           hintText: 'ornek@mail.com',
           icon: Icons.mail_outline_rounded,
           keyboardType: TextInputType.emailAddress,
-          highlighted: true,
           autofillHints: const [AutofillHints.email],
         ),
         const Spacer(),
@@ -92,7 +90,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Text.rich(
               TextSpan(
                 text: 'Şifreni hatırladın mı? ',
-                style: TextStyle(fontSize: 12.sp, color: appColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 13.5.sp,
+                  color: appColors.textSecondary,
+                ),
                 children: [
                   TextSpan(
                     text: 'Giriş yap',

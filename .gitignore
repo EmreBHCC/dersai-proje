@@ -53,3 +53,5 @@ app.*.map.json
 
 # ML models are too large for version control; distribute separately
 assets/models/*.tflite
+
+brag-output/

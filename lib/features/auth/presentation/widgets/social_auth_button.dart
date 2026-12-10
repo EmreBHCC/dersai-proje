@@ -46,7 +46,7 @@ class SocialAuthButton extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13.sp,
+                fontSize: 14.5.sp,
                 color: theme.colorScheme.onSurface,
               ),
             ),

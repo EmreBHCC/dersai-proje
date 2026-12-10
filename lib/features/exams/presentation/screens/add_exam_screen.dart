@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
-import '../../../auth/presentation/widgets/auth_field_label.dart';
-import '../../../auth/presentation/widgets/auth_primary_button.dart';
-import '../../../auth/presentation/widgets/auth_text_field.dart';
-import '../../../courses/domain/models/course_model.dart';
+import '../../../../core/utils/error_messages.dart';
+import '../../../../core/utils/turkish_date_formatter.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/form/form_section_card.dart';
+import '../../../../core/widgets/form/form_submit_bar.dart';
+import '../../../../core/widgets/form/picker_tile.dart';
+import '../../../../core/widgets/form/selectable_chip_group.dart';
+import '../../../courses/presentation/mappers/course_display_mapper.dart';
 import '../../../courses/presentation/providers/add_course_providers.dart';
+import '../../../courses/presentation/widgets/course_chip_selector.dart';
 import '../../domain/models/exam_model.dart';
 import '../providers/add_exam_providers.dart';
+import '../widgets/exam_preview_card.dart';
+
 class AddExamScreen extends ConsumerStatefulWidget {
   const AddExamScreen({super.key});
 
@@ -21,226 +26,277 @@ class AddExamScreen extends ConsumerStatefulWidget {
 }
 
 class _AddExamScreenState extends ConsumerState<AddExamScreen> {
-  
-  final _sinavAdiController = TextEditingController();
-  final _sureController = TextEditingController();
-  final _konumController = TextEditingController();
-  final _aciklamaController = TextEditingController();
-  final _hatirlatmaController = TextEditingController();
+  static const List<ChipOption<String>> _nameOptions = [
+    ChipOption('Vize', 'Vize'),
+    ChipOption('Final', 'Final'),
+    ChipOption('Quiz', 'Quiz'),
+    ChipOption('Bütünleme', 'Bütünleme'),
+    ChipOption('Proje Teslimi', 'Proje'),
+  ];
 
-  CourseModel? _selectedCourse;
-  DateTime? _selectedDateTime;
+  static const List<ChipOption<int>> _dateShortcuts = [
+    ChipOption(1, 'Yarın'),
+    ChipOption(3, '3 gün sonra'),
+    ChipOption(7, '1 hafta sonra'),
+    ChipOption(14, '2 hafta sonra'),
+  ];
+
+  static const List<ChipOption<int>> _durationOptions = [
+    ChipOption(30, '30 dk'),
+    ChipOption(45, '45 dk'),
+    ChipOption(60, '60 dk'),
+    ChipOption(90, '90 dk'),
+    ChipOption(120, '120 dk'),
+  ];
+
+  static const List<ChipOption<int>> _reminderOptions = [
+    ChipOption(15, '15 dk önce'),
+    ChipOption(30, '30 dk önce'),
+    ChipOption(60, '1 saat önce'),
+    ChipOption(1440, '1 gün önce'),
+  ];
+
+  final _nameController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _descriptionController = TextEditingController();
+
+  String? _courseId;
+  DateTime? _date;
+  TimeOfDay _time = const TimeOfDay(hour: 10, minute: 0);
+  int? _duration;
+  int? _reminder = 60;
   bool _isSaving = false;
 
   @override
+  void initState() {
+    super.initState();
+    _nameController.addListener(_refresh);
+  }
+
+  @override
   void dispose() {
-    _sinavAdiController.dispose();
-    _sureController.dispose();
-    _konumController.dispose();
-    _aciklamaController.dispose();
-    _hatirlatmaController.dispose();
+    _nameController.dispose();
+    _locationController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDateTime() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (date == null || !mounted) return;
+  void _refresh() => setState(() {});
 
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (time == null) return;
-
-    setState(() {
-      _selectedDateTime = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-    });
+  DateTime? get _dateTime {
+    final date = _date;
+    if (date == null) return null;
+    return DateTime(date.year, date.month, date.day, _time.hour, _time.minute);
   }
 
-   Future<void> _save() async {
-    if (_isSaving) return;
+  DateTime get _today {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
 
-    final sinavAdi = _sinavAdiController.text.trim();
-    if (sinavAdi.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sınav adı zorunlu')),
-      );
-      return;
-    }
-    if (_selectedCourse == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen bir ders seç')),
-      );
-      return;
-    }
-    if (_selectedDateTime == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen tarih ve saat seç')),
-      );
-      return;
-    }
+  String get _timeLabel {
+    final hour = _time.hour.toString().padLeft(2, '0');
+    final minute = _time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  String? get _missingInfo {
+    if (_courseId == null) return 'Kaydetmek için bir ders seç.';
+    if (_nameController.text.trim().isEmpty) return 'Sınavın adını yaz.';
+    if (_date == null) return 'Sınavın tarihini seç.';
+    return null;
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date ?? _today,
+      firstDate: _today,
+      lastDate: _today.add(const Duration(days: 365)),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _time);
+    if (picked != null) setState(() => _time = picked);
+  }
+
+  void _toggleOptional(int value, int? current, ValueChanged<int?> apply) {
+    setState(() => apply(current == value ? null : value));
+  }
+
+  Future<void> _save() async {
+    final courseId = _courseId;
+    final dateTime = _dateTime;
+    if (_isSaving || courseId == null || dateTime == null) return;
 
     setState(() => _isSaving = true);
-
     try {
-      final repository = ref.read(examRepositoryProvider);
-      await repository.addExam(
-        ExamModel(
-          userId: '',
-          dersId: _selectedCourse!.id!,
-          sinavAdi: sinavAdi,
-          tarihSaat: _selectedDateTime!,
-          sureDakika: int.tryParse(_sureController.text.trim()),
-          konum: _konumController.text.trim(),
-          aciklama: _aciklamaController.text.trim(),
-          hatirlatmaDakika: int.tryParse(_hatirlatmaController.text.trim()),
-        ),
-      );
-
+      await ref
+          .read(examRepositoryProvider)
+          .addExam(
+            ExamModel(
+              userId: '',
+              dersId: courseId,
+              sinavAdi: _nameController.text.trim(),
+              tarihSaat: dateTime,
+              sureDakika: _duration,
+              konum: _locationController.text.trim(),
+              aciklama: _descriptionController.text.trim(),
+              hatirlatmaDakika: _reminder,
+            ),
+          );
       ref.invalidate(myExamsProvider);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sınav eklendi')),
-        );
-        Navigator.of(context).pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e')),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Sınav eklendi')));
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(describeError(error))));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
   }
 
-    @override
+  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-    final coursesAsync = ref.watch(myCoursesProvider);
+    final courseId = _courseId;
+    final course = courseId == null
+        ? null
+        : ref.watch(coursesByIdProvider)[courseId];
+    final accent = courseId == null
+        ? Theme.of(context).colorScheme.primary
+        : courseColorFor(courseId, context.appColors);
+    final date = _date;
+    final missing = _missingInfo;
+
+    final sections = <Widget>[
+      ExamPreviewCard(
+        title: _nameController.text.trim(),
+        color: accent,
+        courseName: course?.dersAdi,
+        dateTime: _dateTime,
+      ),
+      FormSectionCard(
+        title: 'Sınav',
+        icon: Icons.assignment_rounded,
+        children: [
+          CourseChipSelector(
+            label: 'Ders',
+            selectedCourseId: courseId,
+            onSelected: (id) => setState(() => _courseId = id),
+          ),
+          AppTextField(
+            label: 'Sınav Adı',
+            controller: _nameController,
+            hintText: 'Örn. Vize Sınavı',
+            icon: Icons.edit_note_rounded,
+            textCapitalization: TextCapitalization.words,
+            clearable: true,
+          ),
+          SelectableChipGroup<String>(
+            options: _nameOptions,
+            isSelected: (value) => _nameController.text.trim() == value,
+            onTap: (value) => _nameController.text = value,
+          ),
+        ],
+      ),
+      FormSectionCard(
+        title: 'Zaman',
+        icon: Icons.event_rounded,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: PickerTile(
+                  icon: Icons.calendar_today_rounded,
+                  label: 'Tarih',
+                  placeholder: 'Seç',
+                  value: date == null
+                      ? null
+                      : '${date.day} ${TurkishDateFormatter.monthName(date)}',
+                  onTap: _pickDate,
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: PickerTile(
+                  icon: Icons.schedule_rounded,
+                  label: 'Saat',
+                  placeholder: 'Seç',
+                  value: _timeLabel,
+                  onTap: _pickTime,
+                ),
+              ),
+            ],
+          ),
+          SelectableChipGroup<int>(
+            options: _dateShortcuts,
+            isSelected: (days) => date == _today.add(Duration(days: days)),
+            onTap: (days) =>
+                setState(() => _date = _today.add(Duration(days: days))),
+          ),
+          SelectableChipGroup<int>(
+            label: 'Süre',
+            options: _durationOptions,
+            isSelected: (value) => _duration == value,
+            onTap: (value) =>
+                _toggleOptional(value, _duration, (next) => _duration = next),
+          ),
+          SelectableChipGroup<int>(
+            label: 'Hatırlatma',
+            options: _reminderOptions,
+            isSelected: (value) => _reminder == value,
+            onTap: (value) =>
+                _toggleOptional(value, _reminder, (next) => _reminder = next),
+          ),
+        ],
+      ),
+      FormSectionCard(
+        title: 'Detaylar',
+        icon: Icons.notes_rounded,
+        children: [
+          AppTextField(
+            label: 'Konum',
+            controller: _locationController,
+            hintText: 'Örn. B Blok 204',
+            icon: Icons.location_on_outlined,
+            textCapitalization: TextCapitalization.words,
+          ),
+          AppTextField(
+            label: 'Açıklama (isteğe bağlı)',
+            controller: _descriptionController,
+            hintText: 'Hangi konular dahil, yanında ne götürmelisin?',
+            icon: Icons.notes_rounded,
+            maxLines: 3,
+          ),
+        ],
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Yeni Sınav Ekle')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: EdgeInsets.all(AppSpacing.screenPadding),
-        child: ListView(
+        child: Column(
           children: [
-            const AuthFieldLabel('Ders'),
-            coursesAsync.when(
-              data: (courses) => Container(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  border: Border.all(color: appColors.border, width: 0.5),
-                ),
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<CourseModel>(
-                    isExpanded: true,
-                    value: _selectedCourse,
-                    icon: Icon(Icons.keyboard_arrow_down_rounded, color: appColors.textTertiary),
-                    hint: Text('Ders seç', style: TextStyle(fontSize: 14.sp, color: appColors.textTertiary)),
-                    items: courses
-                        .map(
-                          (course) => DropdownMenuItem(
-                            value: course,
-                            child: Text(course.dersAdi, style: TextStyle(fontSize: 14.sp)),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) => setState(() => _selectedCourse = value),
-                  ),
-                ),
-              ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) =>
-                  Text('Dersler yüklenemedi: $e', style: AppTextStyles.body(appColors.textSecondary)),
-            ),
-            SizedBox(height: AppSpacing.md),
-            const AuthFieldLabel('Sınav Adı'),
-            AuthTextField(
-              controller: _sinavAdiController,
-              hintText: 'Örn. Vize Sınavı',
-              icon: Icons.edit_note_rounded,
-            ),
-            SizedBox(height: AppSpacing.md),
-            const AuthFieldLabel('Tarih ve Saat'),
-            InkWell(
-              onTap: _pickDateTime,
-              borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-                  border: Border.all(color: appColors.border, width: 0.5),
-                ),
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-                child: Row(
-                  children: [
-                    Icon(Icons.event_outlined, size: 16.sp, color: appColors.textTertiary),
-                    SizedBox(width: 8.w),
-                    Text(
-                      _selectedDateTime == null
-                          ? 'Seçilmedi'
-                          : '${_selectedDateTime!.day}/${_selectedDateTime!.month}/${_selectedDateTime!.year} '
-                            '${_selectedDateTime!.hour.toString().padLeft(2, '0')}:${_selectedDateTime!.minute.toString().padLeft(2, '0')}',
-                      style: TextStyle(fontSize: 14.sp, color: theme.colorScheme.onSurface),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.md),
-            const AuthFieldLabel('Süre (dakika)'),
-            AuthTextField(
-              controller: _sureController,
-              hintText: 'Örn. 60',
-              icon: Icons.timer_outlined,
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: AppSpacing.md),
-            const AuthFieldLabel('Konum'),
-            AuthTextField(
-              controller: _konumController,
-              hintText: 'Örn. B Blok 204',
-              icon: Icons.location_on_outlined,
-            ),
-            SizedBox(height: AppSpacing.md),
-            const AuthFieldLabel('Açıklama (Opsiyonel)'),
-            AuthTextField(
-              controller: _aciklamaController,
-              hintText: 'Ek not ekle',
-              icon: Icons.notes_rounded,
-            ),
-            SizedBox(height: AppSpacing.md),
-            const AuthFieldLabel('Hatırlatma (dakika önce)'),
-            AuthTextField(
-              controller: _hatirlatmaController,
-              hintText: 'Örn. 30',
-              icon: Icons.notifications_outlined,
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: AppSpacing.lg),
-            AuthPrimaryButton(
-              label: _isSaving ? 'Kaydediliyor...' : 'Kaydet',
-              onPressed: _save,
-            ),
+            for (var i = 0; i < sections.length; i++) ...[
+              if (i > 0) SizedBox(height: AppSpacing.md),
+              FadeSlideIn(delay: FadeSlideIn.staggered(i), child: sections[i]),
+            ],
           ],
         ),
+      ),
+      bottomNavigationBar: FormSubmitBar(
+        label: 'Sınavı Kaydet',
+        loading: _isSaving,
+        hint: missing,
+        onPressed: missing == null ? _save : null,
       ),
     );
   }

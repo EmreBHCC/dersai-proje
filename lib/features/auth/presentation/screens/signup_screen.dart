@@ -6,10 +6,9 @@ import '../../../../app/theme/app_theme_extension.dart';
 import '../providers/user_session_provider.dart';
 import '../widgets/auth_back_button.dart';
 import '../widgets/auth_brand_header.dart';
-import '../widgets/auth_field_label.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
-import '../widgets/auth_text_field.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import 'email_verification_screen.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -42,14 +41,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
       if (!mounted) return;
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => EmailVerificationScreen(email: email)),
+        MaterialPageRoute(
+          builder: (_) => EmailVerificationScreen(email: email),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
       final message = e.toString().replaceFirst('Exception: ', '');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -77,11 +78,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         SizedBox(height: 4.h),
         Text(
           'Akıllı çalışma asistanına katıl',
-          style: TextStyle(fontSize: 13.sp, color: appColors.textSecondary),
+          style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
         ),
         SizedBox(height: 24.h),
-        const AuthFieldLabel('Ad Soyad'),
-        AuthTextField(
+        AppTextField(
+          label: 'Ad Soyad',
           controller: _nameController,
           hintText: 'Adını gir',
           icon: Icons.person_outline_rounded,
@@ -89,20 +90,19 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           autofillHints: const [AutofillHints.name],
         ),
         SizedBox(height: 16.h),
-        const AuthFieldLabel('E-posta'),
-        AuthTextField(
+        AppTextField(
+          label: 'E-posta',
           controller: _emailController,
           hintText: 'ornek@mail.com',
           icon: Icons.mail_outline_rounded,
           keyboardType: TextInputType.emailAddress,
-          highlighted: true,
           autofillHints: const [AutofillHints.email],
         ),
         SizedBox(height: 10.h),
         Text.rich(
           TextSpan(
             text: 'Devam ederek ',
-            style: TextStyle(fontSize: 11.sp, color: appColors.textTertiary),
+            style: TextStyle(fontSize: 12.5.sp, color: appColors.textTertiary),
             children: [
               TextSpan(
                 text: 'Kullanım Şartları',
@@ -116,7 +116,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         SizedBox(height: 20.h),
         AuthPrimaryButton(
           label: _isLoading ? 'Gönderiliyor...' : 'Doğrulama Kodu Gönder',
-          onPressed: _isLoading ? () {} : () { _goToVerification(); },
+          onPressed: _isLoading
+              ? () {}
+              : () {
+                  _goToVerification();
+                },
         ),
         SizedBox(height: 22.h),
         Center(
@@ -126,7 +130,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             child: Text.rich(
               TextSpan(
                 text: 'Zaten hesabın var mı? ',
-                style: TextStyle(fontSize: 12.sp, color: appColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 13.5.sp,
+                  color: appColors.textSecondary,
+                ),
                 children: [
                   TextSpan(
                     text: 'Giriş yap',

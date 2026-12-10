@@ -44,7 +44,9 @@ class CourseHeaderCard extends StatelessWidget {
               children: [
                 Text(
                   course.name,
-                  style: AppTextStyles.sectionTitle(theme.colorScheme.onSurface),
+                  style: AppTextStyles.sectionTitle(
+                    theme.colorScheme.onSurface,
+                  ),
                 ),
                 SizedBox(height: AppSpacing.sm),
                 Row(

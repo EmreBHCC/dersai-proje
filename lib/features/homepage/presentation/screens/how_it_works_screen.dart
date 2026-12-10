@@ -122,7 +122,9 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
     return AnimatedBuilder(
       animation: _float,
       builder: (context, child) {
-        final t = Curves.easeInOut.transform(up ? _float.value : 1 - _float.value);
+        final t = Curves.easeInOut.transform(
+          up ? _float.value : 1 - _float.value,
+        );
         return Transform.translate(
           offset: Offset(0, (t - 0.5) * 14.h),
           child: child,

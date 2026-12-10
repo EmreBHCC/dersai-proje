@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_shadows.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/widgets/cover_art.dart';
+import '../../../../core/widgets/pressable_scale.dart';
 import '../../domain/models/course.dart';
 
 class CourseCard extends StatelessWidget {
@@ -17,60 +20,116 @@ class CourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
-    final progressPercent = (course.progress * 100).round();
 
-    return InkWell(
+    return PressableScale(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: Container(
-        padding: EdgeInsets.all(AppSpacing.md),
+        padding: EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: appColors.border),
+          boxShadow: AppShadows.card(theme.brightness),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 44.w,
-              height: 44.w,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: course.color,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(course.icon, size: 22.sp, color: Colors.white),
-            ),
-            SizedBox(height: AppSpacing.sm + 4.h),
-            Text(
-              course.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.cardTitle(theme.colorScheme.onSurface),
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              '${course.noteCount} not',
-              style: AppTextStyles.metadata(appColors.textSecondary),
-            ),
-            const Spacer(),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              child: LinearProgressIndicator(
-                value: course.progress,
-                minHeight: 6.h,
-                backgroundColor: appColors.surfaceMuted,
-                valueColor: AlwaysStoppedAnimation<Color>(course.color),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CoverArt(
+                    seed: course.id,
+                    color: course.color,
+                    title: course.name,
+                    watermarkIcon: course.icon,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  if (course.isToday)
+                    Positioned(
+                      top: AppSpacing.sm,
+                      left: AppSpacing.sm,
+                      child: const _TodayBadge(),
+                    ),
+                ],
               ),
             ),
-            SizedBox(height: 6.h),
-            Text(
-              '%$progressPercent tamamlandı',
-              style: AppTextStyles.metadata(appColors.textTertiary),
+            Padding(
+              padding: EdgeInsets.fromLTRB(4.w, AppSpacing.sm, 4.w, 2.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    course.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.cardTitle(theme.colorScheme.onSurface),
+                  ),
+                  SizedBox(height: 4.h),
+                  _CourseMetaLine(
+                    icon: Icons.sticky_note_2_outlined,
+                    label: '${course.noteCount} not',
+                  ),
+                  SizedBox(height: 2.h),
+                  _CourseMetaLine(
+                    icon: Icons.calendar_today_rounded,
+                    label: course.scheduleLabel ?? 'Gün eklenmedi',
+                  ),
+                ],
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CourseMetaLine extends StatelessWidget {
+  const _CourseMetaLine({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = context.appColors;
+
+    return Row(
+      children: [
+        Icon(icon, size: 13.sp, color: appColors.textTertiary),
+        SizedBox(width: 5.w),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.metadata(appColors.textSecondary),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TodayBadge extends StatelessWidget {
+  const _TodayBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Text(
+        'Bugün',
+        style: AppTextStyles.metadata(
+          theme.colorScheme.onSurface,
+        ).copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }

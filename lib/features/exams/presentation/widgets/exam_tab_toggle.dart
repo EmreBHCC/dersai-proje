@@ -67,7 +67,10 @@ class _TabChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 10.h,
+        ),
         decoration: BoxDecoration(
           color: isActive ? theme.colorScheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.pill),

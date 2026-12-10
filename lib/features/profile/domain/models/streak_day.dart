@@ -1,11 +1,13 @@
 class StreakDay {
   const StreakDay({
     required this.label,
+    required this.dayNumber,
     required this.completed,
     this.isToday = false,
   });
 
   final String label;
+  final int dayNumber;
   final bool completed;
   final bool isToday;
 }

@@ -11,3 +11,11 @@ final myCoursesProvider = FutureProvider<List<CourseModel>>((ref) async {
   final repository = ref.watch(courseRepositoryProvider);
   return repository.fetchCourses();
 });
+
+final coursesByIdProvider = Provider<Map<String, CourseModel>>((ref) {
+  final courses = ref.watch(myCoursesProvider).valueOrNull ?? const [];
+  return {
+    for (final course in courses)
+      if (course.id != null) course.id!: course,
+  };
+});

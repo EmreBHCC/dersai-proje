@@ -20,7 +20,7 @@ class AuthDivider extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           child: Text(
             'veya',
-            style: TextStyle(fontSize: 11.sp, color: appColors.textTertiary),
+            style: TextStyle(fontSize: 12.5.sp, color: appColors.textTertiary),
           ),
         ),
         line,

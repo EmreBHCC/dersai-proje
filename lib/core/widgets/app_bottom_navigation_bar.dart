@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../app/theme/app_radius.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../app/theme/app_theme_extension.dart';
 
@@ -9,11 +11,13 @@ class AppBottomNavItem {
     required this.icon,
     required this.activeIcon,
     required this.label,
+    this.targetKey,
   });
 
   final IconData icon;
   final IconData activeIcon;
   final String label;
+  final Key? targetKey;
 }
 
 class AppBottomNavigationBar extends StatelessWidget {
@@ -41,15 +45,17 @@ class AppBottomNavigationBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64.h,
+          height: 68.h,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: List.generate(items.length, (index) {
-              final isActive = index == currentIndex;
               return _NavBarItem(
+                key: items[index].targetKey,
                 item: items[index],
-                isActive: isActive,
-                onTap: () => onItemSelected(index),
+                isActive: index == currentIndex,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onItemSelected(index);
+                },
               );
             }),
           ),
@@ -61,6 +67,7 @@ class AppBottomNavigationBar extends StatelessWidget {
 
 class _NavBarItem extends StatelessWidget {
   const _NavBarItem({
+    super.key,
     required this.item,
     required this.isActive,
     required this.onTap,
@@ -74,26 +81,48 @@ class _NavBarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
-    final color = isActive ? theme.colorScheme.primary : appColors.textTertiary;
+    final primary = theme.colorScheme.primary;
+    final color = isActive ? primary : appColors.textTertiary;
+    const duration = Duration(milliseconds: 260);
 
     return Expanded(
-      child: InkWell(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 6.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isActive ? item.activeIcon : item.icon,
-                size: 24.sp,
-                color: color,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              width: isActive ? 56.w : 36.w,
+              height: 30.h,
+              decoration: BoxDecoration(
+                color: isActive
+                    ? primary.withValues(alpha: 0.14)
+                    : primary.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
-              SizedBox(height: 4.h),
-              Text(item.label, style: AppTextStyles.navLabel(color)),
-            ],
-          ),
+              child: AnimatedScale(
+                scale: isActive ? 1.12 : 1,
+                duration: duration,
+                curve: Curves.easeOutBack,
+                child: Icon(
+                  isActive ? item.activeIcon : item.icon,
+                  size: 23.sp,
+                  color: color,
+                ),
+              ),
+            ),
+            SizedBox(height: 4.h),
+            AnimatedDefaultTextStyle(
+              duration: duration,
+              style: AppTextStyles.navLabel(color).copyWith(
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              ),
+              child: Text(item.label, maxLines: 1),
+            ),
+          ],
         ),
       ),
     );

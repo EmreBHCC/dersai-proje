@@ -32,7 +32,7 @@ class AuthPrimaryButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w600),
         ),
       ),
     );

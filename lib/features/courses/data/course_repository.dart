@@ -32,7 +32,7 @@ class CourseRepository {
     }
 
     await _client.from('dersler').insert({
-            ...course.toInsertJson(),
+      ...course.toInsertJson(),
       'user_id': userId,
     });
   }

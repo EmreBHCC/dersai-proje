@@ -7,7 +7,9 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../../../../app/theme/theme_mode_provider.dart';
+import '../../../app_tour/presentation/providers/app_tour_providers.dart';
 import '../../domain/models/settings_entry.dart';
+import '../constants/profile_settings.dart';
 
 class ProfileSettingsCard extends ConsumerStatefulWidget {
   const ProfileSettingsCard({super.key, required this.entries});
@@ -20,7 +22,7 @@ class ProfileSettingsCard extends ConsumerStatefulWidget {
 }
 
 class _ProfileSettingsCardState extends ConsumerState<ProfileSettingsCard> {
-  static const String _darkModeId = 'dark-mode';
+  static const String _darkModeId = ProfileSettings.darkModeId;
 
   late final Map<String, bool> _toggles = {
     for (final entry in widget.entries)
@@ -34,11 +36,18 @@ class _ProfileSettingsCardState extends ConsumerState<ProfileSettingsCard> {
 
   void _onToggle(SettingsEntry entry, bool value) {
     if (entry.id == _darkModeId) {
-      ref.read(themeModeProvider.notifier).state =
-          value ? ThemeMode.dark : ThemeMode.light;
+      ref
+          .read(themeModeProvider.notifier)
+          .set(value ? ThemeMode.dark : ThemeMode.light);
       return;
     }
     setState(() => _toggles[entry.id] = value);
+  }
+
+  void _onNavigate(SettingsEntry entry) {
+    if (entry.id == ProfileSettings.appTourId) {
+      ref.read(appTourReplayRequestProvider.notifier).request();
+    }
   }
 
   @override
@@ -65,6 +74,7 @@ class _ProfileSettingsCardState extends ConsumerState<ProfileSettingsCard> {
                 entry: widget.entries[i],
                 value: _valueFor(widget.entries[i], themeMode),
                 onToggle: (v) => _onToggle(widget.entries[i], v),
+                onNavigate: () => _onNavigate(widget.entries[i]),
               ),
             ],
           ],
@@ -79,11 +89,13 @@ class _SettingsRow extends StatelessWidget {
     required this.entry,
     required this.value,
     required this.onToggle,
+    required this.onNavigate,
   });
 
   final SettingsEntry entry;
   final bool value;
   final ValueChanged<bool> onToggle;
+  final VoidCallback onNavigate;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +112,7 @@ class _SettingsRow extends StatelessWidget {
     final isToggle = entry.kind == SettingsEntryKind.toggle;
 
     return InkWell(
-      onTap: isToggle ? () => onToggle(!value) : () {},
+      onTap: isToggle ? () => onToggle(!value) : onNavigate,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.sm + 6.w,
@@ -124,7 +136,7 @@ class _SettingsRow extends StatelessWidget {
                 entry.label,
                 style: AppTextStyles.metadata(
                   theme.colorScheme.onSurface,
-                ).copyWith(fontSize: 13.sp, fontWeight: FontWeight.w500),
+                ).copyWith(fontSize: 15.sp, fontWeight: FontWeight.w500),
               ),
             ),
             if (isToggle)
