@@ -7,41 +7,13 @@ import '../../../../app/theme/app_theme_extension.dart';
 import '../../../courses/domain/models/course_model.dart';
 import '../../../courses/presentation/providers/add_course_providers.dart';
 import '../../domain/models/exam.dart';
-import '../../domain/models/exam_model.dart';
+import '../mappers/exam_display_mapper.dart';
 import '../providers/add_exam_providers.dart';
 import '../widgets/exam_card.dart';
 import '../widgets/exam_tab_toggle.dart';
 import 'exam_detail_screen.dart';
 import 'add_exam_screen.dart';
-
-Exam _toDisplayExam(
-  ExamModel model,
-  Map<String, CourseModel> coursesById,
-  AppThemeExtension appColors,
-) {
-  final course = coursesById[model.dersId];
-  final colorIndex = model.dersId.hashCode.abs() % appColors.courseColors.length;
-  final time =
-      '${model.tarihSaat.hour.toString().padLeft(2, '0')}:${model.tarihSaat.minute.toString().padLeft(2, '0')}';
-  final konum = model.konum;
-  final hoca = course?.dersHocasi;
-
-  return Exam(
-    id: model.id ?? '${model.dersId}-${model.tarihSaat.toIso8601String()}',
-    courseCode: '',
-    courseName: course?.dersAdi ?? 'Ders',
-    courseColor: appColors.courseColors[colorIndex],
-    date: model.tarihSaat,
-    timeRange: time,
-    location: (konum != null && konum.isNotEmpty) ? konum : 'Belirtilmedi',
-    instructor: (hoca != null && hoca.isNotEmpty) ? hoca : '',
-    examType: '',
-    weightPercent: 0,
-    description: model.aciklama ?? '',
-    studyPlanCompleted: 0,
-    studyPlanTotal: 0,
-  );
-}
+import '../../../../core/utils/error_messages.dart';
 
 class ExamsScreen extends ConsumerStatefulWidget {
   const ExamsScreen({super.key});
@@ -54,9 +26,9 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
   ExamListTab _selectedTab = ExamListTab.upcoming;
 
   void _openDetail(Exam exam) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ExamDetailScreen(exam: exam)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ExamDetailScreen(exam: exam)));
   }
 
   @override
@@ -67,13 +39,7 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
     final isUpcomingTab = _selectedTab == ExamListTab.upcoming;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Yaklaşan Sınavlar'),
-        actions: [
-          IconButton(icon: const Icon(Icons.search_rounded), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.tune_rounded), onPressed: () {}),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Yaklaşan Sınavlar')),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,12 +65,16 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
                         if (c.id != null) c.id!: c,
                     };
                     final now = DateTime.now();
-                    final allExams = examModels
-                        .map((m) => _toDisplayExam(m, coursesById, appColors))
-                        .toList()
-                      ..sort((a, b) => a.date.compareTo(b.date));
-                    final upcomingExams =
-                        allExams.where((e) => !e.date.isBefore(now)).toList();
+                    final allExams =
+                        examModels
+                            .map(
+                              (m) => toDisplayExam(m, coursesById, appColors),
+                            )
+                            .toList()
+                          ..sort((a, b) => a.date.compareTo(b.date));
+                    final upcomingExams = allExams
+                        .where((e) => !e.date.isBefore(now))
+                        .toList();
                     final pastExams = allExams
                         .where((e) => e.date.isBefore(now))
                         .toList()
@@ -116,7 +86,9 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
                         ? Center(
                             child: Text(
                               'Gösterilecek sınav bulunamadı.',
-                              style: AppTextStyles.body(appColors.textSecondary),
+                              style: AppTextStyles.body(
+                                appColors.textSecondary,
+                              ),
                             ),
                           )
                         : ListView(
@@ -129,12 +101,13 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
                             children: _buildList(exams, grouped: isUpcomingTab),
                           );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator()),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                   error: (error, _) => Center(
                     child: Padding(
                       padding: EdgeInsets.all(AppSpacing.screenPadding),
                       child: Text(
-                        'Dersler yüklenemedi: $error',
+                        'Dersler yüklenemedi. ${describeError(error)}',
                         textAlign: TextAlign.center,
                         style: AppTextStyles.body(appColors.textSecondary),
                       ),
@@ -146,7 +119,7 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(AppSpacing.screenPadding),
                     child: Text(
-                      'Sınavlar yüklenemedi: $error',
+                      'Sınavlar yüklenemedi. ${describeError(error)}',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.body(appColors.textSecondary),
                     ),
@@ -158,10 +131,11 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AddExamScreen()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const AddExamScreen()));
         },
         child: const Icon(Icons.add),
       ),

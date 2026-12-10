@@ -12,6 +12,7 @@ import '../widgets/auth_back_button.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
 import '../widgets/otp_code_input.dart';
+import '../../../../core/utils/error_messages.dart';
 
 class EmailVerificationScreen extends ConsumerStatefulWidget {
   const EmailVerificationScreen({super.key, this.email});
@@ -82,7 +83,7 @@ class _EmailVerificationScreenState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Doğrulama başarısız: $e')),
+        SnackBar(content: Text('Doğrulama başarısız. ${describeError(e)}')),
       );
     } finally {
       if (mounted) setState(() => _isVerifying = false);
@@ -100,7 +101,7 @@ class _EmailVerificationScreenState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kod gönderilemedi: $e')),
+        SnackBar(content: Text('Kod gönderilemedi. ${describeError(e)}')),
       );
     } finally {
       if (mounted) setState(() => _isResending = false);
@@ -133,29 +134,30 @@ class _EmailVerificationScreenState
         Text(
           'Doğrulama kodu şu adrese gönderildi:',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13.sp, color: appColors.textSecondary),
+          style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
         ),
         SizedBox(height: 2.h),
         Text(
           (email == null || email.isEmpty) ? 'e-posta adresin' : email,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 13.sp,
+            fontSize: 14.5.sp,
             fontWeight: FontWeight.w600,
             color: theme.colorScheme.onSurface,
           ),
         ),
         SizedBox(height: 26.h),
-        OtpCodeInput(
-          onChanged: (value) => setState(() => _code = value),
-        ),
+        OtpCodeInput(onChanged: (value) => setState(() => _code = value)),
         SizedBox(height: 20.h),
         GestureDetector(
           onTap: canResend ? _resend : null,
           child: Text.rich(
             TextSpan(
               text: 'Kod gelmedi mi? ',
-              style: TextStyle(fontSize: 12.sp, color: appColors.textSecondary),
+              style: TextStyle(
+                fontSize: 13.5.sp,
+                color: appColors.textSecondary,
+              ),
               children: [
                 TextSpan(
                   text: canResend
@@ -177,7 +179,9 @@ class _EmailVerificationScreenState
           label: _isVerifying ? 'Doğrulanıyor...' : 'Doğrula ve Devam Et',
           onPressed: (_isVerifying || _code.length != 6)
               ? () {}
-              : () { _verify(); },
+              : () {
+                  _verify();
+                },
         ),
       ],
     );

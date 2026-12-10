@@ -1,13 +1,7 @@
 import 'dart:io';
 
-import '../../../detection/domain/models/detected_object.dart';
-
 class NoteGenerationRequest {
-  const NoteGenerationRequest({
-    required this.imageFile,
-    required this.detections,
-  });
+  const NoteGenerationRequest({required this.imageFiles});
 
-  final File imageFile;
-  final List<DetectedObject> detections;
+  final List<File> imageFiles;
 }

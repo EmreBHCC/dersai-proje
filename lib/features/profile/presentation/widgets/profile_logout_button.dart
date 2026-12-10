@@ -33,7 +33,7 @@ class ProfileLogoutButton extends StatelessWidget {
           'Çıkış Yap',
           style: AppTextStyles.buttonLabel(
             AppColors.error,
-          ).copyWith(fontSize: 13.5.sp),
+          ).copyWith(fontSize: 15.sp),
         ),
       ),
     );

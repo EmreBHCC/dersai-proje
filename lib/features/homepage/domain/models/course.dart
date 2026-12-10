@@ -7,7 +7,8 @@ class Course {
     required this.icon,
     required this.color,
     required this.noteCount,
-    required this.progress,
+    required this.scheduleLabel,
+    required this.isToday,
   });
 
   final String id;
@@ -15,5 +16,6 @@ class Course {
   final IconData icon;
   final Color color;
   final int noteCount;
-  final double progress;
+  final String? scheduleLabel;
+  final bool isToday;
 }

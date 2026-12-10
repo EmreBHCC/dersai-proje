@@ -1,34 +1,45 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/clock_provider.dart';
 import '../../../auth/presentation/providers/user_session_provider.dart';
-import '../../data/mock/homepage_mock_data.dart';
-import '../../domain/models/course.dart';
-import '../../domain/models/quick_action.dart';
-import '../../domain/models/recent_note.dart';
-import '../../domain/models/todays_summary.dart';
+import '../../../courses/presentation/providers/add_course_providers.dart';
+import '../../../exams/domain/models/exam_model.dart';
+import '../../../exams/presentation/providers/add_exam_providers.dart';
+import '../mappers/greeting_mapper.dart';
+
+const String _fallbackFirstName = 'Öğrenci';
+const String _fallbackFullName = 'Öğrenci';
 
 final userFirstNameProvider = Provider<String>((ref) {
   final session = ref.watch(userSessionProvider);
-  return session?.firstName ?? HomepageMockData.userFirstName;
+  return session?.firstName ?? _fallbackFirstName;
+});
+
+final greetingProvider = Provider<String>((ref) {
+  final now = ref.watch(minuteClockProvider).valueOrNull ?? DateTime.now();
+  return greetingFor(now);
 });
 
 final userFullNameProvider = Provider<String>((ref) {
   final session = ref.watch(userSessionProvider);
-  return session?.fullName ?? HomepageMockData.userFullName;
+  return session?.fullName ?? _fallbackFullName;
 });
 
-final todaysSummaryProvider = Provider<TodaysSummary>((ref) {
-  return HomepageMockData.todaysSummary;
+final todaysCoursesSubtitleProvider = Provider<String>((ref) {
+  final courses = ref.watch(myCoursesProvider).valueOrNull;
+  if (courses == null) return '';
+
+  final today = ref.watch(minuteClockProvider).valueOrNull ?? DateTime.now();
+  final count = courses.where((course) => course.isHeldOn(today)).length;
+  return count == 0 ? 'Bugün dersin yok.' : 'Bugün $count dersin var.';
 });
 
-final quickActionsProvider = Provider<List<QuickAction>>((ref) {
-  return HomepageMockData.quickActions;
-});
-
-final recentNotesProvider = Provider<List<RecentNote>>((ref) {
-  return HomepageMockData.recentNotes;
-});
-
-final coursesProvider = Provider<List<Course>>((ref) {
-  return HomepageMockData.courses;
+final nearestExamProvider = Provider<AsyncValue<ExamModel?>>((ref) {
+  return ref.watch(myExamsProvider).whenData((exams) {
+    final now = DateTime.now();
+    for (final exam in exams) {
+      if (exam.tarihSaat.isAfter(now)) return exam;
+    }
+    return null;
+  });
 });

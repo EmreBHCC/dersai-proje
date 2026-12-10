@@ -67,7 +67,7 @@ class _SubjectRow extends StatelessWidget {
               subject.name,
               style: AppTextStyles.metadata(
                 theme.colorScheme.onSurface,
-              ).copyWith(fontSize: 13.sp, fontWeight: FontWeight.w600),
+              ).copyWith(fontSize: 14.5.sp, fontWeight: FontWeight.w600),
             ),
             Text(
               '${subject.noteCount} not',

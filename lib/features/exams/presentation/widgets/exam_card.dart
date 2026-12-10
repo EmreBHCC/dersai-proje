@@ -58,21 +58,36 @@ class ExamCard extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 6.w),
-                      Text(
-                        exam.courseCode,
-                        style: AppTextStyles.metadata(appColors.textSecondary),
+                      Expanded(
+                        child: Text(
+                          exam.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.metadata(
+                            appColors.textSecondary,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                   SizedBox(height: AppSpacing.sm),
-                  _ExamMetaRow(icon: Icons.access_time_rounded, label: exam.timeRange),
+                  _ExamMetaRow(
+                    icon: Icons.access_time_rounded,
+                    label: exam.timeRange,
+                  ),
                   SizedBox(height: 4.h),
-                  _ExamMetaRow(icon: Icons.location_on_outlined, label: exam.location),
+                  _ExamMetaRow(
+                    icon: Icons.location_on_outlined,
+                    label: exam.location,
+                  ),
                 ],
               ),
             ),
             SizedBox(width: AppSpacing.sm),
-            ExamCountdownRing(daysRemaining: daysRemaining, color: exam.courseColor),
+            ExamCountdownRing(
+              daysRemaining: daysRemaining,
+              color: exam.courseColor,
+            ),
           ],
         ),
       ),
@@ -90,7 +105,7 @@ class _ExamDateBox extends StatelessWidget {
     final appColors = context.appColors;
 
     return Container(
-      width: 52.w,
+      width: 60.w,
       padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: appColors.surfaceMuted,
@@ -100,7 +115,9 @@ class _ExamDateBox extends StatelessWidget {
         children: [
           Text(
             '${date.day}',
-            style: AppTextStyles.statValue(Theme.of(context).colorScheme.onSurface),
+            style: AppTextStyles.statValue(
+              Theme.of(context).colorScheme.onSurface,
+            ),
           ),
           SizedBox(height: 2.h),
           Text(

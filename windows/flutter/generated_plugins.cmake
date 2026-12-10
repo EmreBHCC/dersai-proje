@@ -5,13 +5,16 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
   file_selector_windows
+  flutter_timezone
+  printing
+  share_plus
   speech_to_text_windows
   url_launcher_windows
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
+  flutter_local_notifications_windows
   jni
-  tflite_flutter
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

@@ -18,17 +18,8 @@ class ExamDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sınav Detayı'),
-        actions: [
-          IconButton(icon: const Icon(Icons.ios_share_rounded), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.more_vert_rounded), onPressed: () {}),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Sınav Detayı')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.screenPadding),
@@ -41,49 +32,7 @@ class ExamDetailScreen extends StatelessWidget {
               SizedBox(height: AppSpacing.lg),
               ExamDetailInfoCard(exam: exam),
               SizedBox(height: AppSpacing.lg),
-              ExamStudyPlanCard(
-                completed: exam.studyPlanCompleted,
-                total: exam.studyPlanTotal,
-                onTap: () {},
-              ),
-              SizedBox(height: AppSpacing.xl),
-              SizedBox(
-                width: double.infinity,
-                height: 52.h,
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'Çalışmaya Başla',
-                    style: AppTextStyles.buttonLabel(Colors.white),
-                  ),
-                ),
-              ),
-              SizedBox(height: AppSpacing.sm),
-              SizedBox(
-                width: double.infinity,
-                height: 52.h,
-                child: OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: appColors.border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                  ),
-                  child: Text(
-                    'Hatırlatıcı Ekle',
-                    style: AppTextStyles.buttonLabel(theme.colorScheme.primary),
-                  ),
-                ),
-              ),
+              ExamStudyPlanCard(exam: exam),
             ],
           ),
         ),
@@ -117,10 +66,20 @@ class _ExamHeaderCard extends StatelessWidget {
               Container(
                 width: 8.w,
                 height: 8.w,
-                decoration: BoxDecoration(color: exam.courseColor, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: exam.courseColor,
+                  shape: BoxShape.circle,
+                ),
               ),
               SizedBox(width: 6.w),
-              Text(exam.courseCode, style: AppTextStyles.metadata(appColors.textSecondary)),
+              Expanded(
+                child: Text(
+                  exam.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.metadata(appColors.textSecondary),
+                ),
+              ),
             ],
           ),
           SizedBox(height: 4.h),
@@ -131,7 +90,11 @@ class _ExamHeaderCard extends StatelessWidget {
           SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              Icon(Icons.calendar_today_outlined, size: 15.sp, color: appColors.textTertiary),
+              Icon(
+                Icons.calendar_today_outlined,
+                size: 15.sp,
+                color: appColors.textTertiary,
+              ),
               SizedBox(width: 6.w),
               Text(
                 TurkishDateFormatter.fullDate(exam.date),
@@ -142,9 +105,16 @@ class _ExamHeaderCard extends StatelessWidget {
           SizedBox(height: 4.h),
           Row(
             children: [
-              Icon(Icons.access_time_rounded, size: 15.sp, color: appColors.textTertiary),
+              Icon(
+                Icons.access_time_rounded,
+                size: 15.sp,
+                color: appColors.textTertiary,
+              ),
               SizedBox(width: 6.w),
-              Text(exam.timeRange, style: AppTextStyles.body(appColors.textSecondary)),
+              Text(
+                exam.timeRange,
+                style: AppTextStyles.body(appColors.textSecondary),
+              ),
             ],
           ),
         ],

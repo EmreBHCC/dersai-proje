@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../notes/presentation/providers/note_providers.dart';
-import '../../../notes/presentation/screens/voice_note_screen.dart';
+import '../../../notes/presentation/widgets/note_source_sheet.dart';
 import '../../domain/models/course.dart';
 import '../widgets/course_about_card.dart';
 import '../widgets/course_header_card.dart';
 import '../widgets/course_materials_card.dart';
 import '../widgets/course_notes_section.dart';
 import '../widgets/course_stats_row.dart';
+import '../../../../core/utils/error_messages.dart';
 
 class CourseDetailScreen extends ConsumerWidget {
   const CourseDetailScreen({super.key, required this.course});
@@ -21,13 +22,7 @@ class CourseDetailScreen extends ConsumerWidget {
     final notesAsync = ref.watch(courseNotesProvider(course.id));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ders Detayı'),
-        actions: [
-          IconButton(icon: const Icon(Icons.bookmark_border_rounded), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.more_vert_rounded), onPressed: () {}),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Ders Detayı')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.screenPadding),
@@ -45,16 +40,15 @@ class CourseDetailScreen extends ConsumerWidget {
               notesAsync.when(
                 data: (notes) => CourseNotesSection(
                   notes: notes,
-                  onAddNote: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => VoiceNoteScreen(courseId: course.id),
-                      ),
-                    );
-                  },
+                  onAddNote: () => NoteSourceSheet.show(
+                    context,
+                    courseId: course.id,
+                    courseName: course.name,
+                  ),
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => Text('Notlar yüklenemedi: $error'),
+                error: (error, _) =>
+                    Text('Notlar yüklenemedi. ${describeError(error)}'),
               ),
             ],
           ),

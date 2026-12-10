@@ -65,7 +65,9 @@ class _MaterialRow extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.sm + 2.h),
       decoration: BoxDecoration(
-        border: isLast ? null : Border(bottom: BorderSide(color: appColors.border)),
+        border: isLast
+            ? null
+            : Border(bottom: BorderSide(color: appColors.border)),
       ),
       child: Row(
         children: [

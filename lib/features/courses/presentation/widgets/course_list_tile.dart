@@ -48,7 +48,10 @@ class CourseListTile extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          _CourseIconAvatar(icon: course.icon, color: course.color),
+                          _CourseIconAvatar(
+                            icon: course.icon,
+                            color: course.color,
+                          ),
                           SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(
@@ -67,7 +70,9 @@ class CourseListTile extends StatelessWidget {
                                   course.instructor,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.body(appColors.textSecondary),
+                                  style: AppTextStyles.body(
+                                    appColors.textSecondary,
+                                  ),
                                 ),
                                 SizedBox(height: 4.h),
                                 Row(
@@ -94,7 +99,10 @@ class CourseListTile extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: AppSpacing.sm),
-                          _CreditBadge(credit: course.credit, color: course.color),
+                          _CreditBadge(
+                            credit: course.credit,
+                            color: course.color,
+                          ),
                           SizedBox(width: 2.w),
                           Icon(
                             Icons.chevron_right_rounded,

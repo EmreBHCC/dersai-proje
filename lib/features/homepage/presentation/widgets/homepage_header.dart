@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../app/theme/theme_mode_provider.dart';
+import '../../../../core/widgets/pressable_scale.dart';
 
 class HomepageHeader extends StatelessWidget {
   const HomepageHeader({
     super.key,
+    required this.greeting,
     required this.userFirstName,
     required this.subtitle,
   });
 
+  final String greeting;
   final String userFirstName;
   final String subtitle;
-
-  String _greetingPrefix() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Günaydın';
-    if (hour < 18) return 'İyi günler';
-    return 'İyi akşamlar';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,96 +34,73 @@ class HomepageHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${_greetingPrefix()},',
+                '$greeting,',
                 style: AppTextStyles.greeting(theme.colorScheme.onSurface),
               ),
               Text(
                 userFirstName,
                 style: AppTextStyles.greeting(theme.colorScheme.primary),
               ),
-              SizedBox(height: 6.h),
-              Text(
-                subtitle,
-                style: AppTextStyles.greetingSubtitle(appColors.textSecondary),
-              ),
+              if (subtitle.isNotEmpty) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.greetingSubtitle(
+                    appColors.textSecondary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
-        SizedBox(width: 12.w),
-        const _AvatarBadge(),
-        SizedBox(width: 8.w),
-        const _NotificationButton(),
+        SizedBox(width: AppSpacing.sm),
+        const _ThemeToggleButton(),
       ],
     );
   }
 }
 
-class _AvatarBadge extends StatelessWidget {
-  const _AvatarBadge();
+class _ThemeToggleButton extends ConsumerWidget {
+  const _ThemeToggleButton();
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final courseColors = context.appColors.courseColors;
+    final color = isDark ? courseColors[2] : courseColors[1];
 
-    return Container(
-      width: 40.w,
-      height: 40.w,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        Icons.person_rounded,
-        size: 20.sp,
-        color: theme.colorScheme.primary,
-      ),
-    );
-  }
-}
-
-class _NotificationButton extends StatelessWidget {
-  const _NotificationButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
-    return Container(
-      width: 40.w,
-      height: 40.w,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: appColors.border),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Icon(
-            Icons.notifications_none_rounded,
-            size: 20.sp,
-            color: theme.colorScheme.onSurface,
+    return Semantics(
+      button: true,
+      label: isDark ? 'Aydınlık moda geç' : 'Karanlık moda geç',
+      child: PressableScale(
+        onTap: () => ref
+            .read(themeModeProvider.notifier)
+            .set(isDark ? ThemeMode.light : ThemeMode.dark),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          width: 48.w,
+          height: 48.w,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
-          Positioned(
-            top: -1,
-            right: -1,
-            child: Container(
-              width: 8.w,
-              height: 8.w,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF4D4D),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: theme.colorScheme.surface,
-                  width: 1.5,
-                ),
-              ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            switchInCurve: Curves.easeOutBack,
+            transitionBuilder: (child, animation) => RotationTransition(
+              turns: Tween<double>(begin: 0.6, end: 1).animate(animation),
+              child: ScaleTransition(scale: animation, child: child),
+            ),
+            child: Icon(
+              isDark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+              key: ValueKey(isDark),
+              size: 24.sp,
+              color: color,
             ),
           ),
-        ],
+        ),
       ),
     );
   }

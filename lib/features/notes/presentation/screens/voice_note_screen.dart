@@ -1,17 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../courses/presentation/providers/add_course_providers.dart';
+import '../../../../core/utils/error_messages.dart';
 import '../../domain/models/note_model.dart';
 import '../providers/note_providers.dart';
+import '../../../courses/presentation/widgets/course_chip_selector.dart';
+import '../widgets/voice/voice_level_bars.dart';
+import '../widgets/voice/voice_record_button.dart';
+import '../widgets/voice/voice_status_label.dart';
+import '../widgets/voice/voice_transcript_card.dart';
 
 class VoiceNoteScreen extends ConsumerStatefulWidget {
   const VoiceNoteScreen({super.key, this.courseId});
@@ -22,326 +28,301 @@ class VoiceNoteScreen extends ConsumerStatefulWidget {
   ConsumerState<VoiceNoteScreen> createState() => _VoiceNoteScreenState();
 }
 
-class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen>
-  with SingleTickerProviderStateMixin {
+class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
+  static const int _levelHistory = 28;
+  static const String _localeId = 'tr_TR';
+
   final stt.SpeechToText _speech = stt.SpeechToText();
+  final TextEditingController _transcript = TextEditingController();
+  final ValueNotifier<List<double>> _levels = ValueNotifier(const []);
+  final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
+  final Stopwatch _stopwatch = Stopwatch();
+
+  Timer? _ticker;
+  String _baseText = '';
   bool _speechEnabled = false;
+  bool _initializing = true;
   bool _isListening = false;
-  String _recognizedText = '';
-  String? _selectedCourseId;
   bool _isSaving = false;
-  late final AnimationController _pulseController;
+  String? _selectedCourseId;
+
+  VoiceRecordingState get _recordingState {
+    if (!_initializing && !_speechEnabled) {
+      return VoiceRecordingState.unavailable;
+    }
+    if (_isListening) return VoiceRecordingState.listening;
+    if (_stopwatch.elapsed > Duration.zero) return VoiceRecordingState.paused;
+    return VoiceRecordingState.idle;
+  }
 
   @override
   void initState() {
     super.initState();
     _selectedCourseId = widget.courseId;
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat();
     _initSpeech();
-  }
-
-  Future<void> _initSpeech() async {
-    _speechEnabled = await _speech.initialize(
-      onError: (error) {
-        debugPrint('Speech error: $error');
-      },
-      onStatus: (status) {
-        if (status == 'done' || status == 'notListening') {
-          setState(() => _isListening = false);
-        }
-      },
-    );
-    setState(() {});
-  }
-
-  Future<void> _startListening() async {
-    if (!_speechEnabled) return;
-    setState(() {
-      _isListening = true;
-    });
-    await _speech.listen(
-      onResult: (result) {
-        setState(() {
-          _recognizedText = result.recognizedWords;
-        });
-      },
-      localeId: 'tr_TR',
-    );
-  }
-
-  Future<void> _stopListening() async {
-    await _speech.stop();
-    setState(() {
-      _isListening = false;
-    });
   }
 
   @override
   void dispose() {
     _speech.stop();
-    _pulseController.dispose();
+    _ticker?.cancel();
+    _transcript.dispose();
+    _levels.dispose();
+    _elapsed.dispose();
     super.dispose();
+  }
+
+  Future<void> _initSpeech() async {
+    final enabled = await _speech.initialize(
+      onError: (_) => _onStopped(),
+      onStatus: (status) {
+        if (status == 'done' || status == 'notListening') _onStopped();
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _speechEnabled = enabled;
+      _initializing = false;
+    });
+  }
+
+  Future<void> _toggleListening() {
+    return _isListening ? _stopListening() : _startListening();
+  }
+
+  Future<void> _startListening() async {
+    if (!_speechEnabled) return;
+    HapticFeedback.mediumImpact();
+    FocusScope.of(context).unfocus();
+    _baseText = _transcript.text.trim();
+    _stopwatch.start();
+    _ticker = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => _elapsed.value = _stopwatch.elapsed,
+    );
+    setState(() => _isListening = true);
+
+    await _speech.listen(
+      onResult: _onResult,
+      onSoundLevelChange: _onSoundLevel,
+      listenOptions: stt.SpeechListenOptions(
+        localeId: _localeId,
+        partialResults: true,
+        listenMode: stt.ListenMode.dictation,
+        listenFor: const Duration(minutes: 5),
+        pauseFor: const Duration(seconds: 6),
+      ),
+    );
+  }
+
+  Future<void> _stopListening() async {
+    HapticFeedback.lightImpact();
+    await _speech.stop();
+    _onStopped();
+  }
+
+  void _onStopped() {
+    if (!mounted || !_isListening) return;
+    _stopwatch.stop();
+    _ticker?.cancel();
+    _elapsed.value = _stopwatch.elapsed;
+    _levels.value = const [];
+    setState(() => _isListening = false);
+  }
+
+  void _onResult(SpeechRecognitionResult result) {
+    final words = result.recognizedWords.trim();
+    final text = [_baseText, words].where((part) => part.isNotEmpty).join(' ');
+    _transcript.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  void _onSoundLevel(double level) {
+    final normalized = ((level + 2) / 12).clamp(0.05, 1.0);
+    final next = [..._levels.value, normalized];
+    _levels.value = next.length > _levelHistory
+        ? next.sublist(next.length - _levelHistory)
+        : next;
+  }
+
+  void _clear() {
+    _transcript.clear();
+    _stopwatch.reset();
+    _elapsed.value = Duration.zero;
+    setState(() {});
+  }
+
+  Future<void> _save() async {
+    final courseId = _selectedCourseId;
+    final content = _transcript.text.trim();
+    if (courseId == null || content.isEmpty) return;
+
+    setState(() => _isSaving = true);
+    try {
+      await ref
+          .read(noteRepositoryProvider)
+          .saveNote(
+            NoteModel(
+              content: content,
+              type: 'voice_note',
+              subjectId: courseId,
+            ),
+          );
+      refreshNoteData(ref, courseId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Not kaydedildi.')));
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Kaydedilemedi. ${describeError(error)}')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sesli Not')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.all(AppSpacing.screenPadding),
+                children: [
+                  if (widget.courseId == null) ...[
+                    CourseChipSelector(
+                      selectedCourseId: _selectedCourseId,
+                      onSelected: (id) =>
+                          setState(() => _selectedCourseId = id),
+                    ),
+                    SizedBox(height: AppSpacing.lg),
+                  ],
+                  VoiceStatusLabel(state: _recordingState, elapsed: _elapsed),
+                  SizedBox(height: AppSpacing.md),
+                  VoiceLevelBars(
+                    levels: _levels,
+                    active: _isListening,
+                    barCount: _levelHistory,
+                  ),
+                  Center(
+                    child: VoiceRecordButton(
+                      isListening: _isListening,
+                      enabled: _speechEnabled,
+                      onTap: _toggleListening,
+                    ),
+                  ),
+                  VoiceTranscriptCard(
+                    controller: _transcript,
+                    isListening: _isListening,
+                    onClear: _clear,
+                  ),
+                ],
+              ),
+            ),
+            _SaveBar(
+              transcript: _transcript,
+              hasCourse: _selectedCourseId != null,
+              isListening: _isListening,
+              isSaving: _isSaving,
+              onSave: _save,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SaveBar extends StatelessWidget {
+  const _SaveBar({
+    required this.transcript,
+    required this.hasCourse,
+    required this.isListening,
+    required this.isSaving,
+    required this.onSave,
+  });
+
+  final TextEditingController transcript;
+  final bool hasCourse;
+  final bool isListening;
+  final bool isSaving;
+  final VoidCallback onSave;
+
+  String? _blockingReason(bool hasText) {
+    if (!hasCourse) return 'Kaydetmek için bir ders seç.';
+    if (!hasText) return 'Kaydetmek için önce bir şeyler söyle.';
+    if (isListening) return 'Kaydetmeden önce kaydı durdur.';
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final appColors = context.appColors;
-    final coursesAsync = ref.watch(myCoursesProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sesli Not')),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.sm,
+        AppSpacing.screenPadding,
+        AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(top: BorderSide(color: appColors.border)),
+      ),
+      child: ListenableBuilder(
+        listenable: transcript,
+        builder: (context, _) {
+          final reason = _blockingReason(transcript.text.trim().isNotEmpty);
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.courseId == null)
-                Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: coursesAsync.when(
-                    data: (courses) {
-                      final validCourses =
-                          courses.where((c) => c.id != null).toList();
-
-                      if (validCourses.isEmpty) {
-                        return Container(
-                          padding: EdgeInsets.all(AppSpacing.md),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            border: Border.all(color: appColors.border),
-                          ),
-                          child: Text(
-                            'Not eklemeden önce bir ders eklemelisin.',
-                            style: AppTextStyles.body(appColors.textSecondary),
-                          ),
-                        );
-                      }
-
-                      return Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(color: appColors.border),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            isExpanded: true,
-                            hint: Text(
-                              'Hangi derse ait?',
-                              style: AppTextStyles.body(
-                                appColors.textSecondary,
-                              ),
-                            ),
-                            style: AppTextStyles.body(
-                              theme.colorScheme.onSurface,
-                            ),
-                            value: _selectedCourseId,
-                            items: validCourses.map((c) {
-                              return DropdownMenuItem<String>(
-                                value: c.id,
-                                child: Text(c.dersAdi),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              setState(() => _selectedCourseId = value);
-                            },
-                          ),
-                        ),
-                      );
-                    },
-                    loading: () => const LinearProgressIndicator(),
-                    error: (error, _) => Text('Dersler yüklenemedi: $error'),
-                  ),
-                ),
-              Text(
-                _isListening
-                    ? 'Dinleniyor, konuşabilirsin...'
-                    : 'Başlamak için mikrofona dokun',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.body(appColors.textSecondary),
-              ),
-              SizedBox(height: AppSpacing.xl),
-                            Center(
-                child: SizedBox(
-                  width: 160.w,
-                  height: 160.w,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (_isListening)
-                        AnimatedBuilder(
-                          animation: _pulseController,
-                          builder: (context, _) {
-                            return Stack(
-                              alignment: Alignment.center,
-                              children: [0.0, 0.32, 0.64].map((delay) {
-                                final t =
-                                    (_pulseController.value + delay) % 1.0;
-                                double scale;
-                                double opacity;
-                                if (t <= 0.7) {
-                                  final progress = t / 0.7;
-                                  scale = 0.75 + 0.9 * progress;
-                                  opacity = 0.5 * (1 - progress);
-                                } else {
-                                  scale = 1.65;
-                                  opacity = 0;
-                                }
-                                return Transform.scale(
-                                  scale: scale,
-                                  child: Container(
-                                    width: 96.w,
-                                    height: 96.w,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                        border: Border.all(
-                                        color: Colors.redAccent
-                                            .withValues(alpha: opacity),
-                                        width: 2,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            );
-                          },
-                        ),
-                      GestureDetector(
-                        onTap:
-                            _isListening ? _stopListening : _startListening,
-                        child: Container(
-                          width: 96.w,
-                          height: 96.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _isListening
-                                ? Colors.redAccent
-                                : theme.colorScheme.primary,
-                            boxShadow: _isListening
-                                ? [
-                                       BoxShadow(
-                                      color: Colors.redAccent
-                                          .withValues(alpha: 0.35),
-                                      blurRadius: 16,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: Icon(
-                            _isListening
-                                ? Icons.stop_rounded
-                                : Icons.mic_rounded,
-                            color: Colors.white,
-                            size: 40.sp,
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                child: reason == null
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: Text(
+                          reason,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.metadata(
+                            appColors.textSecondary,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
               ),
-              SizedBox(height: AppSpacing.xl),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: appColors.border),
-                  ),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      _recognizedText.isEmpty
-                          ? 'Söylediklerin burada yazı olarak görünecek.'
-                          : _recognizedText,
-                      style: AppTextStyles.body(
-                        _recognizedText.isEmpty
-                            ? appColors.textTertiary
-                            : theme.colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: AppSpacing.lg),
               SizedBox(
+                width: double.infinity,
                 height: 52.h,
-                child: ElevatedButton(
-                  onPressed:
-                      (_recognizedText.isEmpty ||
-                          _selectedCourseId == null ||
-                          _isSaving)
-                      ? null
-                      : () async {
-                          setState(() => _isSaving = true);
-                          try {
-                            await ref
-                                .read(noteRepositoryProvider)
-                                .saveNote(
-                                  NoteModel(
-                                    content: _recognizedText,
-                                    type: 'voice_note',
-                                    subjectId: _selectedCourseId,
-                                  ),
-                                );
-                            if (_selectedCourseId != null) {
-                              ref.invalidate(
-                                courseNotesProvider(_selectedCourseId!),
-                              );
-                            }
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Not kaydedildi.')),
-                            );
-                            Navigator.of(context).pop();
-                          } catch (e) {
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Kaydedilemedi: $e')),
-                            );
-                          } finally {
-                            if (context.mounted) {
-                              setState(() => _isSaving = false);
-                            }
-                          }
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: _isSaving
+                child: FilledButton.icon(
+                  onPressed: reason == null && !isSaving ? onSave : null,
+                  icon: isSaving
                       ? SizedBox(
-                          width: 20.w,
-                          height: 20.w,
-                          child: const CircularProgressIndicator(
-                            color: Colors.white,
+                          width: 18.w,
+                          height: 18.w,
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
+                            color: theme.colorScheme.onPrimary,
                           ),
                         )
-                      : Text(
-                          'Bitti',
-                          style: AppTextStyles.buttonLabel(Colors.white),
-                        ),
+                      : const Icon(Icons.check_rounded),
+                  label: const Text('Notu Kaydet'),
                 ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

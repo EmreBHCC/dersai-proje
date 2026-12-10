@@ -6,71 +6,115 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/section_header.dart';
-import '../providers/latest_notes_provider.dart';
+import '../../../../core/widgets/skeleton_box.dart';
+import '../../domain/models/recent_note.dart';
 import 'recent_note_card.dart';
 
-class RecentNotesSection extends ConsumerWidget {
-  const RecentNotesSection({super.key});
+class RecentNotesSection extends StatelessWidget {
+  const RecentNotesSection({super.key, required this.notes, this.onSeeAll});
+
+  final AsyncValue<List<RecentNote>> notes;
+  final VoidCallback? onSeeAll;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notesAsync = ref.watch(latestNotesProvider);
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-          child: const SectionHeader(title: 'Son Notlar'),
+          child: SectionHeader(
+            title: 'Son Notlar',
+            actionLabel: onSeeAll == null ? null : 'Tümü',
+            onActionTap: onSeeAll,
+          ),
         ),
         SizedBox(height: AppSpacing.md),
-        notesAsync.when(
-          loading: () => SizedBox(
-            height: 190.h,
-            child: const Center(child: CircularProgressIndicator()),
+        notes.when(
+          loading: () => const _RecentNotesSkeleton(),
+          error: (error, _) => _RecentNotesMessage(
+            message: 'Notlar yüklenemedi. ${describeError(error)}',
           ),
-          error: (error, _) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-            child: Text('Notlar yüklenemedi: $error'),
-          ),
-          data: (notes) {
-            if (notes.isEmpty) {
-              return Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: appColors.border),
-                  ),
-                  child: Text(
+          data: (items) {
+            if (items.isEmpty) {
+              return const _RecentNotesMessage(
+                message:
                     'Henüz notun yok. Tara ya da Sesli Not ile ilk notunu ekle.',
-                    style: AppTextStyles.body(appColors.textSecondary),
-                  ),
-                ),
               );
             }
-            return SizedBox(
-              height: 190.h,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding:
-                    EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
-                itemCount: notes.length,
-                separatorBuilder: (_, _) => SizedBox(width: AppSpacing.sm),
-                itemBuilder: (context, index) =>
-                    RecentNoteCard(note: notes[index]),
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.screenPadding,
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (index, note) in items.indexed) ...[
+                      if (index > 0) SizedBox(width: AppSpacing.sm),
+                      RecentNoteCard(note: note),
+                    ],
+                  ],
+                ),
               ),
             );
           },
         ),
       ],
+    );
+  }
+}
+
+class _RecentNotesSkeleton extends StatelessWidget {
+  const _RecentNotesSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 164.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+        itemCount: 3,
+        separatorBuilder: (_, _) => SizedBox(width: AppSpacing.sm),
+        itemBuilder: (_, _) => SkeletonBox(
+          width: 176.w,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentNotesMessage extends StatelessWidget {
+  const _RecentNotesMessage({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = context.appColors;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: appColors.border),
+        ),
+        child: Text(
+          message,
+          style: AppTextStyles.body(appColors.textSecondary),
+        ),
+      ),
     );
   }
 }

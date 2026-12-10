@@ -1,8 +1,5 @@
-class NoteGenerationException implements Exception {
-  const NoteGenerationException(this.message);
+import '../../../../core/network/llm_exception.dart';
 
-  final String message;
-
-  @override
-  String toString() => message;
+class NoteGenerationException extends LlmException {
+  const NoteGenerationException(super.message);
 }

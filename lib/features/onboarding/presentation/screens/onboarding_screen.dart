@@ -29,9 +29,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _goToLogin() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
   }
 
   void _onNextPressed(int pageCount) {
@@ -68,9 +68,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: Text(
                     'Geç',
                     style: AppTextStyles.buttonLabel(
-                      isLastPage
-                          ? Colors.transparent
-                          : appColors.textSecondary,
+                      isLastPage ? Colors.transparent : appColors.textSecondary,
                     ),
                   ),
                 ),

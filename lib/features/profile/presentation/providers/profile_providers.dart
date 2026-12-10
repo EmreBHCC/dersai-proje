@@ -1,171 +1,127 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/services/supabase_service.dart';
+import '../../../../core/utils/initials.dart';
+import '../../../courses/presentation/providers/add_course_providers.dart';
 import '../../../homepage/presentation/providers/homepage_providers.dart';
-import '../../data/mock/profile_mock_data.dart';
+import '../../../notes/presentation/providers/note_providers.dart';
 import '../../domain/models/profile_activity.dart';
-import '../../domain/models/profile_badge.dart';
-import '../../domain/models/settings_entry.dart';
+import '../../domain/models/profile_stat.dart';
 import '../../domain/models/streak_day.dart';
 import '../../domain/models/subject_distribution.dart';
 import '../../domain/models/user_profile.dart';
-import '../../domain/models/profile_stat.dart';
+import '../mappers/profile_activity_mapper.dart';
+import 'profile_goal_providers.dart';
 
-SupabaseClient get _client => SupabaseService.client;
+const List<String> _streakDayLabels = [
+  'Pt',
+  'Sa',
+  'Ça',
+  'Pe',
+  'Cu',
+  'Ct',
+  'Pz',
+];
 
-String? get _userId => _client.auth.currentUser?.id;
-
-final userProfileProvider = FutureProvider.autoDispose<UserProfile>((ref) async {
+final userProfileProvider = FutureProvider.autoDispose<UserProfile>((
+  ref,
+) async {
   final fullName = ref.watch(userFullNameProvider);
-  final base = ProfileMockData.profile;
-  final userId = _userId;
+  final email = SupabaseService.client.auth.currentUser?.email ?? '';
+  final courses = await ref.watch(myCoursesProvider.future);
+  final types = await ref.watch(noteTypesProvider.future);
 
-  if (userId == null) {
-    return UserProfile(
-      fullName: fullName,
-      initials: _initialsFor(fullName),
-      verifiedLabel: base.verifiedLabel,
-      stats: base.stats,
-    );
-  }
-
-  final allNotes = await _client
-      .from('notes')
-      .select('type')
-      .eq('user_id', userId);
-
-  final notesList = allNotes as List;
-  final scannedCount =
-      notesList.where((n) => n['type'] == 'scanned_page').length;
-  final voiceCount =
-      notesList.where((n) => n['type'] == 'voice_note').length;
-  final aiCount =
-      notesList.where((n) => n['type'] == 'ai_correction').length;
-
-  final userBadges = await _client
-      .from('user_badges')
-      .select('badge_id')
-      .eq('user_id', userId);
-  final badgesCount = (userBadges as List).length;
-
-  final stats = [
-    ProfileStat(value: '$scannedCount', label: 'Taranan\nSayfa'),
-    ProfileStat(value: '$aiCount', label: 'AI\nDüzeltmesi'),
-    ProfileStat(value: '$voiceCount', label: 'Sesli Not'),
-    ProfileStat(value: '$badgesCount', label: 'Rozet'),
-  ];
+  int countOfType(String type) => types.where((value) => value == type).length;
 
   return UserProfile(
     fullName: fullName,
-    initials: _initialsFor(fullName),
-    verifiedLabel: base.verifiedLabel,
-    stats: stats,
+    initials: initialsOf(fullName),
+    email: email,
+    stats: [
+      ProfileStat(value: '${types.length}', label: 'Toplam\nNot'),
+      ProfileStat(
+        value: '${countOfType('scanned_page')}',
+        label: 'Taranan\nNot',
+      ),
+      ProfileStat(value: '${countOfType('voice_note')}', label: 'Sesli\nNot'),
+      ProfileStat(value: '${courses.length}', label: 'Ders'),
+    ],
   );
 });
 
-String _initialsFor(String name) {
-  final parts = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((part) => part.isNotEmpty)
-      .toList();
-  if (parts.isEmpty) return '';
-  if (parts.length == 1) {
-    final word = parts.first;
-    return (word.length >= 2 ? word.substring(0, 2) : word).toUpperCase();
-  }
-  return (parts.first[0] + parts.last[0]).toUpperCase();
+UserProfile buildProfilePlaceholder(String fullName) {
+  return UserProfile(
+    fullName: fullName,
+    initials: initialsOf(fullName),
+    email: '',
+    stats: const [
+      ProfileStat(value: '–', label: 'Toplam\nNot'),
+      ProfileStat(value: '–', label: 'Taranan\nNot'),
+      ProfileStat(value: '–', label: 'Sesli\nNot'),
+      ProfileStat(value: '–', label: 'Ders'),
+    ],
+  );
 }
 
-final weeklyStreakProvider = FutureProvider.autoDispose<WeeklyStreak>((ref) async {
-  final userId = _userId;
-  if (userId == null) return ProfileMockData.weeklyStreak;
+final weeklyStreakProvider = FutureProvider.autoDispose<WeeklyStreak>((
+  ref,
+) async {
+  final dates = await ref.watch(weeklyNoteDatesProvider.future);
 
-  final dayLabels = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+  return buildWeeklyStreak({for (final date in dates) _dateKey(date)});
+});
+
+WeeklyStreak buildWeeklyStreak(Set<String> activeDates) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final monday = today.subtract(Duration(days: today.weekday - 1));
+  final monday = _startOfWeek(now);
 
-  final rows = await _client
-      .from('daily_activity')
-      .select('activity_date')
-      .eq('user_id', userId)
-      .eq('is_active', true)
-      .gte('activity_date', monday.toIso8601String().split('T')[0]);
-
-  final activeDates = (rows as List)
-      .map((r) => r['activity_date'] as String)
-      .toSet();
-
-  int streakCount = 0;
-  final days = List.generate(7, (i) {
-    final date = monday.add(Duration(days: i));
-    final dateStr = date.toIso8601String().split('T')[0];
-    final completed = activeDates.contains(dateStr);
-    if (completed) streakCount++;
+  var activeCount = 0;
+  final days = List.generate(7, (index) {
+    final date = monday.add(Duration(days: index));
+    final completed = activeDates.contains(_dateKey(date));
+    if (completed) activeCount++;
     return StreakDay(
-      label: dayLabels[i],
+      label: _streakDayLabels[index],
+      dayNumber: date.day,
       completed: completed,
       isToday: date == today,
     );
   });
 
   return WeeklyStreak(
-    title: '$streakCount günlük seri 🔥',
-    statusLabel: streakCount > 0 ? 'devam ediyor' : 'başlamadı',
+    title: '$activeCount gün aktif',
+    statusLabel: activeCount > 0 ? 'bu hafta' : 'henüz başlamadı',
     days: days,
   );
-});
+}
 
-final subjectDistributionProvider = FutureProvider.autoDispose<List<SubjectDistribution>>((ref) async {
-  final userId = _userId;
-  if (userId == null) return ProfileMockData.subjectDistribution;
+DateTime _startOfWeek(DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  return today.subtract(Duration(days: today.weekday - 1));
+}
 
-  final dersler = await _client
-      .from('dersler')
-      .select()
-      .eq('user_id', userId)
-      .order('created_at');
+String _dateKey(DateTime date) => date.toIso8601String().split('T').first;
 
-  if ((dersler as List).isEmpty) return [];
+final subjectDistributionProvider =
+    FutureProvider.autoDispose<List<SubjectDistribution>>((ref) async {
+      final courses = await ref.watch(myCoursesProvider.future);
+      final counts = await ref.watch(noteCountsByCourseProvider.future);
+      final maxCount = counts.values.fold<int>(1, (a, b) => a > b ? a : b);
 
-  final result = <SubjectDistribution>[];
-  int maxCount = 1;
-  final counts = <String, int>{};
+      return courses.map((course) {
+        final count = counts[course.id] ?? 0;
+        return SubjectDistribution(
+          name: course.dersAdi,
+          noteCount: count,
+          ratio: count == 0 ? 0 : count / maxCount,
+        );
+      }).toList();
+    });
 
-  for (final ders in dersler) {
-    final count = await _client
-        .from('notes')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('subject_id', ders['id']);
-    final c = (count as List).length;
-    counts[ders['ders_adi']] = c;
-    if (c > maxCount) maxCount = c;
-  }
-
-  for (final ders in dersler) {
-    final name = ders['ders_adi'] as String;
-    final count = counts[name] ?? 0;
-    result.add(SubjectDistribution(
-      name: name,
-      noteCount: count,
-      ratio: count == 0 ? 0 : count / maxCount,
-    ));
-  }
-
-  return result;
-});
-
-final profileBadgesProvider = Provider<List<ProfileBadge>>((ref) {
-  return ProfileMockData.badges;
-});
-
-final recentActivityProvider = Provider<List<ProfileActivity>>((ref) {
-  return ProfileMockData.recentActivity;
-});
-
-final settingsEntriesProvider = Provider<List<SettingsEntry>>((ref) {
-  return ProfileMockData.settings;
-});
+final recentActivityProvider =
+    Provider.autoDispose<AsyncValue<List<ProfileActivity>>>((ref) {
+      return ref
+          .watch(recentNoteRowsProvider)
+          .whenData((rows) => toProfileActivities(rows, DateTime.now()));
+    });

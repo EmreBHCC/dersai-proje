@@ -6,10 +6,14 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../../domain/models/course_note_preview.dart';
-import '../screens/note_detail_screen.dart';
+import '../../../notes/presentation/screens/note_detail_screen.dart';
 
 class CourseNotesSection extends StatelessWidget {
-  const CourseNotesSection({super.key, required this.notes, required this.onAddNote});
+  const CourseNotesSection({
+    super.key,
+    required this.notes,
+    required this.onAddNote,
+  });
 
   final List<CourseNotePreview> notes;
   final VoidCallback onAddNote;
@@ -41,7 +45,7 @@ class CourseNotesSection extends StatelessWidget {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => NoteDetailScreen(note: notes[index]),
+                      builder: (_) => NoteDetailScreen(noteId: notes[index].id),
                     ),
                   );
                 },
@@ -132,7 +136,11 @@ class _AddNoteTile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_rounded, size: 24.sp, color: theme.colorScheme.primary),
+            Icon(
+              Icons.add_rounded,
+              size: 24.sp,
+              color: theme.colorScheme.primary,
+            ),
             SizedBox(height: 4.h),
             Text(
               'Yeni Not',

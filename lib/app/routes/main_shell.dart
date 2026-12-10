@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/widgets/app_bottom_navigation_bar.dart';
+import '../../features/app_tour/presentation/constants/app_tour_steps.dart';
+import '../../features/app_tour/presentation/constants/app_tour_targets.dart';
+import '../../features/app_tour/presentation/providers/app_tour_providers.dart';
+import '../../features/app_tour/presentation/widgets/app_tour_overlay.dart';
 import '../../features/courses/presentation/providers/add_course_providers.dart';
 import '../../features/courses/presentation/screens/courses_screen.dart';
 import '../../features/exams/presentation/providers/add_exam_providers.dart';
+import '../../features/exams/presentation/providers/exam_reminder_providers.dart';
 import '../../features/exams/presentation/screens/exams_screen.dart';
-import '../../features/homepage/presentation/providers/latest_notes_provider.dart';
 import '../../features/homepage/presentation/screens/home_screen.dart';
+import '../../features/notes/presentation/providers/note_library_providers.dart';
+import '../../features/notes/presentation/providers/note_providers.dart';
+import '../../features/notes/presentation/screens/notes_screen.dart';
+import '../../features/profile/presentation/providers/profile_goal_providers.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import 'shell_tab_provider.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
@@ -20,58 +29,117 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
+  bool _tourRunning = false;
 
-  static const List<AppBottomNavItem> _navItems = [
-    AppBottomNavItem(
+  static final List<AppBottomNavItem> _navItems = [
+    const AppBottomNavItem(
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
       label: 'Anasayfa',
     ),
     AppBottomNavItem(
+      icon: Icons.sticky_note_2_outlined,
+      activeIcon: Icons.sticky_note_2_rounded,
+      label: 'Notlar',
+      targetKey: AppTourTargets.notesTab,
+    ),
+    AppBottomNavItem(
       icon: Icons.event_note_outlined,
       activeIcon: Icons.event_note_rounded,
       label: 'Sınavlarım',
+      targetKey: AppTourTargets.examsTab,
     ),
     AppBottomNavItem(
       icon: Icons.menu_book_outlined,
       activeIcon: Icons.menu_book_rounded,
       label: 'Dersler',
+      targetKey: AppTourTargets.coursesTab,
     ),
     AppBottomNavItem(
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
       label: 'Profil',
+      targetKey: AppTourTargets.profileTab,
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!ref.read(appTourCompletedProvider)) _startTour();
+    });
+  }
+
+  Future<void> _waitForHomeContent() async {
+    try {
+      await Future.wait<Object?>([
+        ref.read(recentNoteRowsProvider.future),
+        ref.read(myCoursesProvider.future),
+        ref.read(myExamsProvider.future),
+      ]).timeout(const Duration(seconds: 4));
+    } on Object {
+      return;
+    }
+  }
+
+  Future<void> _startTour() async {
+    if (_tourRunning) return;
+    _tourRunning = true;
+    if (_index != 0) setState(() => _index = 0);
+    await _waitForHomeContent();
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) {
+      _tourRunning = false;
+      return;
+    }
+    await AppTourOverlay.show(context, AppTourSteps.all);
+    _tourRunning = false;
+    await ref.read(appTourCompletedProvider.notifier).markCompleted();
+  }
+
   static const List<Widget> _tabs = [
     HomeScreen(),
+    NotesScreen(),
     ExamsScreen(),
     CoursesScreen(),
     ProfileScreen(),
   ];
 
+  void _refreshTab(int index) {
+    switch (index) {
+      case 0:
+        ref.invalidate(recentNoteRowsProvider);
+        ref.invalidate(noteCountsByCourseProvider);
+      case 1:
+        ref.invalidate(allNotesProvider);
+      case 2:
+        ref.invalidate(myExamsProvider);
+      case 3:
+        ref.invalidate(myCoursesProvider);
+      case 4:
+        ref.invalidate(userProfileProvider);
+        ref.invalidate(weeklyStreakProvider);
+        ref.invalidate(weeklyNoteDatesProvider);
+        ref.invalidate(noteTypesProvider);
+        ref.invalidate(subjectDistributionProvider);
+    }
+  }
+
   void _onSelected(int index) {
     if (index == _index) return;
-
-    // Sekmeler hafızada tutulduğu için, her girişte taze veri çekilsin.
-    if (index == 0) {
-      ref.invalidate(latestNotesProvider);
-    } else if (index == 1) {
-      ref.invalidate(myExamsProvider);
-    } else if (index == 2) {
-      ref.invalidate(myCoursesProvider);
-    } else if (index == 3) {
-      ref.invalidate(userProfileProvider);
-      ref.invalidate(weeklyStreakProvider);
-      ref.invalidate(subjectDistributionProvider);
-    }
-
+    _refreshTab(index);
     setState(() => _index = index);
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(examReminderSyncProvider);
+    ref.listen(appTourReplayRequestProvider, (_, _) => _startTour());
+    ref.listen(shellTabRequestProvider, (_, tab) {
+      if (tab != null) _onSelected(tab.index);
+    });
+
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
       bottomNavigationBar: AppBottomNavigationBar(

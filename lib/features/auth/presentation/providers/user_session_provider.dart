@@ -46,7 +46,10 @@ class UserSessionNotifier extends Notifier<UserSession?> {
 
   /// Called from the verification screen once the user enters the 6-digit
   /// code. Completes sign-up or sign-in and updates the session state.
-  Future<void> verifyCode({required String email, required String token}) async {
+  Future<void> verifyCode({
+    required String email,
+    required String token,
+  }) async {
     final response = await _supabase.auth.verifyOTP(
       email: email.trim(),
       token: token,
@@ -60,15 +63,17 @@ class UserSessionNotifier extends Notifier<UserSession?> {
 
     final name = _pendingFullName;
     if (name != null && name.isNotEmpty) {
-      await _supabase.auth.updateUser(UserAttributes(data: {'full_name': name}));
+      await _supabase.auth.updateUser(
+        UserAttributes(data: {'full_name': name}),
+      );
     }
 
     final metaName = user.userMetadata?['full_name'] as String?;
     final resolvedName = (name != null && name.isNotEmpty)
         ? name
         : (metaName == null || metaName.isEmpty)
-            ? _nameFromEmail(email)
-            : metaName;
+        ? _nameFromEmail(email)
+        : metaName;
 
     state = UserSession(fullName: resolvedName, email: email.trim());
     _pendingFullName = null;

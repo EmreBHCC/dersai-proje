@@ -87,14 +87,14 @@ class _ActivityRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.body(
                     theme.colorScheme.onSurface,
-                  ).copyWith(fontSize: 12.5.sp, fontWeight: FontWeight.w500),
+                  ).copyWith(fontSize: 14.sp, fontWeight: FontWeight.w500),
                 ),
                 SizedBox(height: 2.h),
                 Text(
                   activity.timeLabel,
                   style: AppTextStyles.metadata(
                     appColors.textTertiary,
-                  ).copyWith(fontSize: 10.5.sp, fontWeight: FontWeight.w500),
+                  ).copyWith(fontSize: 12.sp, fontWeight: FontWeight.w500),
                 ),
               ],
             ),

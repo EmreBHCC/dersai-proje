@@ -13,13 +13,10 @@ import '../providers/note_generation_providers.dart';
 import '../providers/note_providers.dart';
 import '../widgets/course_selector_field.dart';
 import '../widgets/generated_note_content.dart';
+import '../../../../core/utils/error_messages.dart';
 
 class GeneratedNoteScreen extends ConsumerStatefulWidget {
-  const GeneratedNoteScreen({
-    super.key,
-    required this.request,
-    this.courseId,
-  });
+  const GeneratedNoteScreen({super.key, required this.request, this.courseId});
 
   final NoteGenerationRequest request;
   final String? courseId;
@@ -61,7 +58,7 @@ class _GeneratedNoteScreenState extends ConsumerState<GeneratedNoteScreen> {
               subjectId: courseId,
             ),
           );
-      ref.invalidate(courseNotesProvider(courseId));
+      refreshNoteData(ref, courseId);
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -69,9 +66,9 @@ class _GeneratedNoteScreenState extends ConsumerState<GeneratedNoteScreen> {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Kaydedilemedi: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Kaydedilemedi. ${describeError(error)}')),
+      );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -86,8 +83,10 @@ class _GeneratedNoteScreenState extends ConsumerState<GeneratedNoteScreen> {
       body: SafeArea(
         child: generation.when(
           loading: () => const _GenerationProgressView(),
-          error: (error, _) =>
-              _GenerationErrorView(message: '$error', onRetry: _generate),
+          error: (error, _) => _GenerationErrorView(
+            message: describeError(error),
+            onRetry: _generate,
+          ),
           data: (note) => note == null
               ? const _GenerationProgressView()
               : _GeneratedNoteBody(
@@ -233,7 +232,10 @@ class _GenerationErrorView extends StatelessWidget {
               style: AppTextStyles.body(appColors.textSecondary),
             ),
             SizedBox(height: AppSpacing.md),
-            OutlinedButton(onPressed: onRetry, child: const Text('Tekrar Dene')),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: const Text('Tekrar Dene'),
+            ),
           ],
         ),
       ),
