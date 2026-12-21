@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/utils/error_messages.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../domain/auth_input_validator.dart';
 import '../providers/user_session_provider.dart';
+import '../utils/auth_navigation.dart';
 import '../widgets/auth_brand_header.dart';
+import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import 'email_verification_screen.dart';
 import 'signup_screen.dart';
 
@@ -20,33 +24,52 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
 
   @override
   void dispose() {
     _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _goToVerification() async {
+  Future<void> _logIn() async {
+    if (_isLoading) return;
     final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final validationError = AuthInputValidator.firstError([
+      () => AuthInputValidator.email(email),
+      () => AuthInputValidator.password(password),
+    ]);
+    if (validationError != null) {
+      showAuthMessage(context, validationError);
+      return;
+    }
 
     setState(() => _isLoading = true);
     try {
-      await ref.read(userSessionProvider.notifier).logIn(email: email);
+      final result = await ref
+          .read(userSessionProvider.notifier)
+          .logIn(email: email, password: password);
 
       if (!mounted) return;
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => EmailVerificationScreen(email: email),
-        ),
-      );
-    } catch (e) {
+      if (result == LogInResult.verificationRequired) {
+        showAuthMessage(
+          context,
+          'Hesabını doğrulaman gerekiyor. E-postana yeni bir kod gönderdik.',
+        );
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => EmailVerificationScreen(email: email),
+          ),
+        );
+        return;
+      }
+      openSignedInHome(context);
+    } catch (error) {
       if (!mounted) return;
-      final message = e.toString().replaceFirst('Exception: ', '');
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      showAuthMessage(context, describeError(error));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -82,49 +105,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
         ),
         SizedBox(height: 24.h),
-        AppTextField(
-          label: 'E-posta',
-          controller: _emailController,
-          hintText: 'ornek@mail.com',
-          icon: Icons.mail_outline_rounded,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
+        AutofillGroup(
+          child: Column(
+            children: [
+              AppTextField(
+                label: 'E-posta',
+                controller: _emailController,
+                hintText: 'ornek@mail.com',
+                icon: Icons.mail_outline_rounded,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+              ),
+              SizedBox(height: 16.h),
+              AppTextField(
+                label: 'Şifre',
+                controller: _passwordController,
+                hintText: 'Şifreni gir',
+                icon: Icons.lock_outline_rounded,
+                obscure: true,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                onSubmitted: (_) => _logIn(),
+              ),
+            ],
+          ),
         ),
-
         const Spacer(),
         SizedBox(height: 20.h),
         AuthPrimaryButton(
-          label: _isLoading ? 'Gönderiliyor...' : 'Doğrulama Kodu Gönder',
-          onPressed: _isLoading
-              ? () {}
-              : () {
-                  _goToVerification();
-                },
+          label: _isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap',
+          onPressed: _logIn,
         ),
         SizedBox(height: 22.h),
-        Center(
-          child: GestureDetector(
-            onTap: _goToSignup,
-            behavior: HitTestBehavior.opaque,
-            child: Text.rich(
-              TextSpan(
-                text: 'Hesabın yok mu? ',
-                style: TextStyle(
-                  fontSize: 13.5.sp,
-                  color: appColors.textSecondary,
-                ),
-                children: [
-                  TextSpan(
-                    text: 'Kayıt ol',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        AuthFooterLink(
+          prompt: 'Hesabın yok mu? ',
+          action: 'Kayıt ol',
+          onTap: _goToSignup,
         ),
       ],
     );
