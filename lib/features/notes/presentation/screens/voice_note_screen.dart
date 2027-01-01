@@ -4,13 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:speech_to_text/speech_recognition_result.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../../../../core/utils/error_messages.dart';
+import '../../data/services/continuous_dictation_service.dart';
 import '../../domain/models/note_model.dart';
 import '../providers/note_providers.dart';
 import '../../../courses/presentation/widgets/course_chip_selector.dart';
@@ -32,14 +31,18 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
   static const int _levelHistory = 28;
   static const String _localeId = 'tr_TR';
 
-  final stt.SpeechToText _speech = stt.SpeechToText();
+  late final ContinuousDictationService _dictation = ContinuousDictationService(
+    localeId: _localeId,
+    onTranscriptChanged: _onTranscriptChanged,
+    onSoundLevel: _onSoundLevel,
+    onFatalError: _onDictationFailed,
+  );
   final TextEditingController _transcript = TextEditingController();
   final ValueNotifier<List<double>> _levels = ValueNotifier(const []);
   final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
   final Stopwatch _stopwatch = Stopwatch();
 
   Timer? _ticker;
-  String _baseText = '';
   bool _speechEnabled = false;
   bool _initializing = true;
   bool _isListening = false;
@@ -64,7 +67,7 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
 
   @override
   void dispose() {
-    _speech.stop();
+    _dictation.dispose();
     _ticker?.cancel();
     _transcript.dispose();
     _levels.dispose();
@@ -73,12 +76,7 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
   }
 
   Future<void> _initSpeech() async {
-    final enabled = await _speech.initialize(
-      onError: (_) => _onStopped(),
-      onStatus: (status) {
-        if (status == 'done' || status == 'notListening') _onStopped();
-      },
-    );
+    final enabled = await _dictation.initialize();
     if (!mounted) return;
     setState(() {
       _speechEnabled = enabled;
@@ -94,7 +92,6 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
     if (!_speechEnabled) return;
     HapticFeedback.mediumImpact();
     FocusScope.of(context).unfocus();
-    _baseText = _transcript.text.trim();
     _stopwatch.start();
     _ticker = Timer.periodic(
       const Duration(milliseconds: 500),
@@ -102,22 +99,12 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
     );
     setState(() => _isListening = true);
 
-    await _speech.listen(
-      onResult: _onResult,
-      onSoundLevelChange: _onSoundLevel,
-      listenOptions: stt.SpeechListenOptions(
-        localeId: _localeId,
-        partialResults: true,
-        listenMode: stt.ListenMode.dictation,
-        listenFor: const Duration(minutes: 5),
-        pauseFor: const Duration(seconds: 6),
-      ),
-    );
+    await _dictation.start(_transcript.text);
   }
 
   Future<void> _stopListening() async {
     HapticFeedback.lightImpact();
-    await _speech.stop();
+    await _dictation.stop();
     _onStopped();
   }
 
@@ -130,9 +117,18 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
     setState(() => _isListening = false);
   }
 
-  void _onResult(SpeechRecognitionResult result) {
-    final words = result.recognizedWords.trim();
-    final text = [_baseText, words].where((part) => part.isNotEmpty).join(' ');
+  void _onDictationFailed() {
+    _onStopped();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Ses tanıma başlatılamadı. Mikrofon iznini kontrol et.'),
+      ),
+    );
+  }
+
+  void _onTranscriptChanged(String text) {
+    if (!mounted) return;
     _transcript.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
