@@ -1,11 +1,11 @@
 {
-    "name": "dersai",
-    "short_name": "dersai",
+    "name": "DersAI",
+    "short_name": "DersAI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#022043",
+    "theme_color": "#022043",
+    "description": "DersAI: notlarını tara, sesli not al, yapay zekayla özet ve bilgi kartları oluştur.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
