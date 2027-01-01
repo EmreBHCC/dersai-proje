@@ -25,9 +25,9 @@ class AuthPrimaryButton extends StatelessWidget {
           backgroundColor: theme.colorScheme.primary,
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: EdgeInsets.symmetric(vertical: 14.h),
+          padding: EdgeInsets.symmetric(vertical: 16.h),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
         child: Text(

@@ -3,85 +3,88 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/models/user_session.dart';
 
-/// App-wide session state. `null` means no user is signed in.
-///
-/// Passwordless flow: the user only enters their email. Supabase sends a
-/// 6-digit code (OTP), and [verifyCode] completes the sign-in/sign-up.
+enum SignUpResult { signedIn, verificationRequired }
+
+enum LogInResult { signedIn, verificationRequired }
+
 class UserSessionNotifier extends Notifier<UserSession?> {
   final _supabase = Supabase.instance.client;
-
-  /// Kept between "send code" and "verify code" so we can build the display
-  /// name once the user is confirmed.
-  String? _pendingFullName;
 
   @override
   UserSession? build() => null;
 
-  /// Sign-up flow: sends a one-time code to the given email.
-  /// The account isn't created yet — that happens in [verifyCode].
-  Future<void> signUp({required String fullName, required String email}) async {
-    _pendingFullName = fullName.trim();
-    await _supabase.auth.signInWithOtp(email: email.trim());
+  Future<SignUpResult> signUp({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    final response = await _guard(
+      () => _supabase.auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: {'full_name': fullName.trim()},
+      ),
+    );
+
+    final identities = response.user?.identities;
+    if (identities != null && identities.isEmpty) {
+      throw const AuthException('Bu e-posta adresiyle zaten bir hesap var.');
+    }
+
+    final user = response.user;
+    if (response.session == null || user == null) {
+      return SignUpResult.verificationRequired;
+    }
+    _applyUser(user);
+    return SignUpResult.signedIn;
   }
 
-  /// Login flow: sends a one-time code to an existing account's email only.
-  /// If the email isn't registered, Supabase won't create a new account and
-  /// we surface a clear error instead of silently signing them up.
-  Future<void> logIn({required String email}) async {
-    _pendingFullName = null;
+  Future<LogInResult> logIn({
+    required String email,
+    required String password,
+  }) async {
     try {
-      await _supabase.auth.signInWithOtp(
+      final response = await _supabase.auth.signInWithPassword(
         email: email.trim(),
-        shouldCreateUser: false,
+        password: password,
       );
-    } on AuthException catch (e) {
-      final message = e.message.toLowerCase();
-      if (message.contains('signups not allowed') ||
-          message.contains('user not found')) {
-        throw Exception('Bu e-posta adresine kayıtlı bir hesap bulunamadı.');
+      final user = response.user;
+      if (user == null) {
+        throw const AuthException('Giriş yapılamadı. Lütfen tekrar dene.');
       }
-      rethrow;
+      _applyUser(user);
+      return LogInResult.signedIn;
+    } on AuthException catch (error) {
+      if (error.code == 'email_not_confirmed') {
+        await resendVerificationCode(email: email);
+        return LogInResult.verificationRequired;
+      }
+      throw _localize(error);
     }
   }
 
-  /// Called from the verification screen once the user enters the 6-digit
-  /// code. Completes sign-up or sign-in and updates the session state.
-  Future<void> verifyCode({
+  Future<void> verifySignupCode({
     required String email,
     required String token,
   }) async {
-    final response = await _supabase.auth.verifyOTP(
-      email: email.trim(),
-      token: token,
-      type: OtpType.email,
+    final response = await _guard(
+      () => _supabase.auth.verifyOTP(
+        email: email.trim(),
+        token: token,
+        type: OtpType.signup,
+      ),
     );
-
     final user = response.user;
     if (user == null) {
-      throw Exception('Doğrulama başarısız oldu.');
+      throw const AuthException('Doğrulama başarısız oldu.');
     }
-
-    final name = _pendingFullName;
-    if (name != null && name.isNotEmpty) {
-      await _supabase.auth.updateUser(
-        UserAttributes(data: {'full_name': name}),
-      );
-    }
-
-    final metaName = user.userMetadata?['full_name'] as String?;
-    final resolvedName = (name != null && name.isNotEmpty)
-        ? name
-        : (metaName == null || metaName.isEmpty)
-        ? _nameFromEmail(email)
-        : metaName;
-
-    state = UserSession(fullName: resolvedName, email: email.trim());
-    _pendingFullName = null;
+    _applyUser(user);
   }
 
-  /// Resends the one-time code to the given email.
-  Future<void> resendCode({required String email}) async {
-    await _supabase.auth.signInWithOtp(email: email.trim());
+  Future<void> resendVerificationCode({required String email}) async {
+    await _guard(
+      () => _supabase.auth.resend(type: OtpType.signup, email: email.trim()),
+    );
   }
 
   void updateName(String fullName) {
@@ -94,6 +97,51 @@ class UserSessionNotifier extends Notifier<UserSession?> {
   Future<void> signOut() async {
     await _supabase.auth.signOut();
     state = null;
+  }
+
+  void _applyUser(User user) {
+    final email = user.email ?? '';
+    final metaName = user.userMetadata?['full_name'] as String?;
+    final fullName = (metaName == null || metaName.trim().isEmpty)
+        ? _nameFromEmail(email)
+        : metaName.trim();
+    state = UserSession(fullName: fullName, email: email);
+  }
+
+  Future<T> _guard<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on AuthException catch (error) {
+      throw _localize(error);
+    }
+  }
+
+  static AuthException _localize(AuthException error) {
+    final message = error.message.toLowerCase();
+    final code = error.code;
+
+    if (code == 'invalid_credentials' ||
+        message.contains('invalid login credentials')) {
+      return const AuthException('E-posta veya şifre hatalı.');
+    }
+    if (code == 'user_already_exists' ||
+        message.contains('already registered')) {
+      return const AuthException('Bu e-posta adresiyle zaten bir hesap var.');
+    }
+    if (code == 'weak_password' || message.contains('password should be')) {
+      return const AuthException('Şifre en az 6 karakter olmalı.');
+    }
+    if (code == 'otp_expired' || message.contains('token has expired')) {
+      return const AuthException('Kod hatalı ya da süresi dolmuş.');
+    }
+    if (code == 'over_email_send_rate_limit' ||
+        code == 'over_request_rate_limit' ||
+        message.contains('rate limit')) {
+      return const AuthException(
+        'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
+      );
+    }
+    return error;
   }
 
   static String _nameFromEmail(String email) {
