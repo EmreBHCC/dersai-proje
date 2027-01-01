@@ -1,4 +1,4 @@
-package com.example.dersai
+package com.bbclub.dersai
 
 import io.flutter.embedding.android.FlutterActivity
 
