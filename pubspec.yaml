@@ -1,5 +1,5 @@
 name: dersai
-description: "A new Flutter project."
+description: "DersAI: notlarını tara, sesli not al, yapay zekayla özet ve bilgi kartları oluştur."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -36,9 +36,34 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   riverpod_generator: ^2.6.3
   build_runner: ^2.4.13
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/branding/app_icon.png
 
 dependency_overrides:
   image: 4.8.0
+
+flutter_launcher_icons:
+  image_path: "assets/branding/app_icon.png"
+  android: true
+  adaptive_icon_background: "#022043"
+  adaptive_icon_foreground: "assets/branding/app_icon.png"
+  adaptive_icon_foreground_inset: 22
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#022043"
+  web:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+    background_color: "#022043"
+    theme_color: "#022043"
+  windows:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
