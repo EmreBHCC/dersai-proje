@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../app/theme/app_theme_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/auth_input_validator.dart';
@@ -12,6 +11,7 @@ import '../widgets/auth_brand_header.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
+import '../widgets/auth_screen_title.dart';
 import 'email_verification_screen.dart';
 import 'signup_screen.dart';
 
@@ -83,28 +83,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
     return AuthScreenScaffold(
       children: [
-        SizedBox(height: 8.h),
+        SizedBox(height: 36.h),
         const AuthBrandHeader(),
-        SizedBox(height: 28.h),
-        Text(
-          'Tekrar hoş geldin',
-          style: TextStyle(
-            fontSize: 22.sp,
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
-          ),
+        SizedBox(height: 32.h),
+        const AuthScreenTitle(
+          title: 'Tekrar hoş geldin',
+          subtitle: 'Devam etmek için hesabına giriş yap',
         ),
-        SizedBox(height: 4.h),
-        Text(
-          'Devam etmek için giriş yap',
-          style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
-        ),
-        SizedBox(height: 24.h),
+        SizedBox(height: 36.h),
         AutofillGroup(
           child: Column(
             children: [
@@ -117,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 20.h),
               AppTextField(
                 label: 'Şifre',
                 controller: _passwordController,
@@ -131,13 +119,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ],
           ),
         ),
-        const Spacer(),
-        SizedBox(height: 20.h),
+        SizedBox(height: 32.h),
         AuthPrimaryButton(
           label: _isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap',
           onPressed: _logIn,
         ),
-        SizedBox(height: 22.h),
+        const Spacer(),
+        SizedBox(height: 24.h),
         AuthFooterLink(
           prompt: 'Hesabın yok mu? ',
           action: 'Kayıt ol',

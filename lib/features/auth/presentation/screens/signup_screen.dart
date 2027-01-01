@@ -13,6 +13,7 @@ import '../widgets/auth_brand_header.dart';
 import '../widgets/auth_footer_link.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
+import '../widgets/auth_screen_title.dart';
 import 'email_verification_screen.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -89,23 +90,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     return AuthScreenScaffold(
       children: [
         const AuthBackButton(),
-        SizedBox(height: 6.h),
-        const AuthBrandHeader(),
-        SizedBox(height: 26.h),
-        Text(
-          'Hesap oluştur',
-          style: TextStyle(
-            fontSize: 22.sp,
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
         SizedBox(height: 4.h),
-        Text(
-          'Akıllı çalışma asistanına katıl',
-          style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
-        ),
+        const AuthBrandHeader(),
         SizedBox(height: 24.h),
+        const AuthScreenTitle(
+          title: 'Hesap oluştur',
+          subtitle: 'Akıllı çalışma asistanına katıl',
+        ),
+        SizedBox(height: 28.h),
         AutofillGroup(
           child: Column(
             children: [
@@ -119,7 +111,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.name],
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 18.h),
               AppTextField(
                 label: 'E-posta',
                 controller: _emailController,
@@ -129,7 +121,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 18.h),
               AppTextField(
                 label: 'Şifre',
                 controller: _passwordController,
@@ -140,7 +132,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 18.h),
               AppTextField(
                 label: 'Şifre Tekrar',
                 controller: _confirmController,
@@ -154,7 +146,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             ],
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 14.h),
         Text.rich(
           TextSpan(
             text: 'Devam ederek ',

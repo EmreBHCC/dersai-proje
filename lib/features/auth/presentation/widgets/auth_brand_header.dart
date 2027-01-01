@@ -2,37 +2,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_shadows.dart';
 
 class AuthBrandHeader extends StatelessWidget {
   const AuthBrandHeader({super.key});
+
+  static const String _logoAsset = 'assets/branding/app_icon.png';
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Column(
       children: [
-        Container(
-          width: 34.w,
-          height: 34.w,
-          alignment: Alignment.center,
+        DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            boxShadow: AppShadows.card(theme.brightness),
           ),
-          child: Icon(
-            Icons.auto_awesome_rounded,
-            size: 17.sp,
-            color: Colors.white,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Image.asset(
+              _logoAsset,
+              width: 76.w,
+              height: 76.w,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+            ),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(height: 12.h),
         Text(
           'DersAI',
           style: TextStyle(
-            fontSize: 17.sp,
-            fontWeight: FontWeight.w600,
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
             color: theme.colorScheme.onSurface,
           ),
         ),
