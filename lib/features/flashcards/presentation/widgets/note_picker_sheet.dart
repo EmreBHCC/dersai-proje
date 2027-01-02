@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/utils/turkish_date_formatter.dart';
 import '../../../notes/domain/models/note_item.dart';
@@ -66,7 +67,8 @@ class NotePickerSheet extends ConsumerWidget {
                   child: const Center(child: CircularProgressIndicator()),
                 ),
                 error: (error, _) => _SheetMessage(
-                  message: 'Notlar yüklenemedi. ${describeError(error)}',
+                  message:
+                      'Notlar yüklenemedi. ${describeError(error, context.l10n)}',
                 ),
                 data: (notes) => notes.isEmpty
                     ? const _SheetMessage(

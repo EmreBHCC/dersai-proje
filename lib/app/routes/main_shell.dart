@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/extensions/l10n_extension.dart';
 import '../../core/widgets/app_bottom_navigation_bar.dart';
 import '../../features/app_tour/presentation/constants/app_tour_steps.dart';
 import '../../features/app_tour/presentation/constants/app_tour_targets.dart';
@@ -18,6 +19,7 @@ import '../../features/notes/presentation/screens/notes_screen.dart';
 import '../../features/profile/presentation/providers/profile_goal_providers.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../l10n/app_localizations.dart';
 import 'shell_tab_provider.dart';
 
 class MainShell extends ConsumerStatefulWidget {
@@ -31,34 +33,34 @@ class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
   bool _tourRunning = false;
 
-  static final List<AppBottomNavItem> _navItems = [
-    const AppBottomNavItem(
+  List<AppBottomNavItem> _navItems(AppLocalizations l10n) => [
+    AppBottomNavItem(
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
-      label: 'Anasayfa',
+      label: l10n.navHome,
     ),
     AppBottomNavItem(
       icon: Icons.sticky_note_2_outlined,
       activeIcon: Icons.sticky_note_2_rounded,
-      label: 'Notlar',
+      label: l10n.navNotes,
       targetKey: AppTourTargets.notesTab,
     ),
     AppBottomNavItem(
       icon: Icons.event_note_outlined,
       activeIcon: Icons.event_note_rounded,
-      label: 'Sınavlarım',
+      label: l10n.navExams,
       targetKey: AppTourTargets.examsTab,
     ),
     AppBottomNavItem(
       icon: Icons.menu_book_outlined,
       activeIcon: Icons.menu_book_rounded,
-      label: 'Dersler',
+      label: l10n.navCourses,
       targetKey: AppTourTargets.coursesTab,
     ),
     AppBottomNavItem(
       icon: Icons.person_outline_rounded,
       activeIcon: Icons.person_rounded,
-      label: 'Profil',
+      label: l10n.navProfile,
       targetKey: AppTourTargets.profileTab,
     ),
   ];
@@ -143,7 +145,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     return Scaffold(
       body: IndexedStack(index: _index, children: _tabs),
       bottomNavigationBar: AppBottomNavigationBar(
-        items: _navItems,
+        items: _navItems(context.l10n),
         currentIndex: _index,
         onItemSelected: _onSelected,
       ),

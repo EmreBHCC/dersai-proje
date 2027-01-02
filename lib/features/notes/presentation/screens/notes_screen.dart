@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../courses/domain/models/course_model.dart';
 import '../../../courses/presentation/mappers/course_display_mapper.dart';
@@ -87,7 +88,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, _) => Center(
                   child: Text(
-                    'Notlar yüklenemedi. ${describeError(error)}',
+                    'Notlar yüklenemedi. ${describeError(error, context.l10n)}',
                     style: AppTextStyles.body(appColors.textSecondary),
                   ),
                 ),

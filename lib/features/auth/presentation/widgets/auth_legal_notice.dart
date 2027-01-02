@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../legal/data/legal_documents.dart';
 import '../../../legal/presentation/screens/legal_document_screen.dart';
 
@@ -30,6 +31,7 @@ class _AuthLegalNoticeState extends State<AuthLegalNotice> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final linkStyle = TextStyle(
       color: Theme.of(context).colorScheme.primary,
       fontWeight: FontWeight.w600,
@@ -37,7 +39,7 @@ class _AuthLegalNoticeState extends State<AuthLegalNotice> {
 
     return Text.rich(
       TextSpan(
-        text: 'Devam ederek ',
+        text: l10n.authLegalPrefix,
         style: TextStyle(
           fontSize: 12.5.sp,
           height: 1.45,
@@ -45,17 +47,17 @@ class _AuthLegalNoticeState extends State<AuthLegalNotice> {
         ),
         children: [
           TextSpan(
-            text: 'Kullanım Şartları',
+            text: l10n.legalTermsOfUse,
             style: linkStyle,
             recognizer: _termsRecognizer,
           ),
-          const TextSpan(text: '\'nı ve '),
+          TextSpan(text: l10n.authLegalMiddle),
           TextSpan(
-            text: 'Gizlilik Politikası',
+            text: l10n.legalPrivacyPolicy,
             style: linkStyle,
             recognizer: _privacyRecognizer,
           ),
-          const TextSpan(text: '\'nı kabul edersin.'),
+          TextSpan(text: l10n.authLegalSuffix),
         ],
       ),
     );

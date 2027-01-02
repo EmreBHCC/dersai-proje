@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 
 class ProfileDeleteAccountButton extends StatelessWidget {
   const ProfileDeleteAccountButton({super.key, required this.onTap});
@@ -23,7 +24,7 @@ class ProfileDeleteAccountButton extends StatelessWidget {
           ),
         ),
         child: Text(
-          'Hesabı Sil',
+          context.l10n.profileDeleteAccount,
           style: AppTextStyles.metadata(
             context.appColors.textTertiary,
           ).copyWith(fontSize: 13.5.sp, fontWeight: FontWeight.w600),

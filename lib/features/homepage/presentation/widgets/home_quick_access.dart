@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../app_tour/presentation/constants/app_tour_targets.dart';
 import '../../../notes/presentation/screens/voice_note_screen.dart';
@@ -22,7 +23,7 @@ class HomeQuickAccess extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(title: 'Hızlı Erişim'),
+        SectionHeader(title: context.l10n.homeQuickAccess),
         SizedBox(height: AppSpacing.md),
         Row(
           children: [
@@ -30,8 +31,8 @@ class HomeQuickAccess extends StatelessWidget {
               child: CreateNoteTile(
                 key: AppTourTargets.scan,
                 icon: Icons.document_scanner_rounded,
-                title: 'Tara',
-                subtitle: 'Fotoğraftan not',
+                title: context.l10n.homeScanTitle,
+                subtitle: context.l10n.homeScanSubtitle,
                 color: context.appColors.courseColors[0],
                 highlighted: true,
                 onTap: () => _open(context, (_) => const ImageSourceScreen()),
@@ -42,8 +43,8 @@ class HomeQuickAccess extends StatelessWidget {
               child: CreateNoteTile(
                 key: AppTourTargets.voice,
                 icon: Icons.mic_rounded,
-                title: 'Sesli Not',
-                subtitle: 'Konuş, yazıya dönsün',
+                title: context.l10n.homeVoiceTitle,
+                subtitle: context.l10n.homeVoiceSubtitle,
                 color: context.appColors.courseColors[4],
                 onTap: () => _open(context, (_) => const VoiceNoteScreen()),
               ),

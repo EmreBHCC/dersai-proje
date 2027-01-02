@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/providers/app_locale_provider.dart';
 import '../../../../core/providers/shared_preferences_providers.dart';
 import '../../../courses/presentation/providers/add_course_providers.dart';
 import '../../../exams/presentation/providers/add_exam_providers.dart';
@@ -68,12 +69,14 @@ final profileBadgesProvider = Provider.autoDispose<List<ProfileBadge>>((ref) {
     focusMinutes: ref.watch(focusSummaryProvider).totalMinutes,
   );
 
+  final l10n = ref.watch(appLocalizationsProvider);
+
   return [
     for (final definition in ProfileBadgeDefinitions.all)
       ProfileBadge(
         id: definition.id,
         icon: definition.icon,
-        label: definition.label,
+        label: definition.labelOf(l10n),
         unlocked: definition.isUnlocked(context),
       ),
   ];

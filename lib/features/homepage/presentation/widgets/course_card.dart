@@ -6,6 +6,7 @@ import '../../../../app/theme/app_shadows.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/cover_art.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../domain/models/course.dart';
@@ -68,12 +69,14 @@ class CourseCard extends StatelessWidget {
                   SizedBox(height: 4.h),
                   _CourseMetaLine(
                     icon: Icons.sticky_note_2_outlined,
-                    label: '${course.noteCount} not',
+                    label: context.l10n.commonNoteCount(course.noteCount),
                   ),
                   SizedBox(height: 2.h),
                   _CourseMetaLine(
                     icon: Icons.calendar_today_rounded,
-                    label: course.scheduleLabel ?? 'Gün eklenmedi',
+                    label:
+                        course.scheduleLabel ??
+                        context.l10n.homeCourseNoSchedule,
                   ),
                 ],
               ),
@@ -126,7 +129,7 @@ class _TodayBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
-        'Bugün',
+        context.l10n.commonToday,
         style: AppTextStyles.metadata(
           theme.colorScheme.onSurface,
         ).copyWith(fontWeight: FontWeight.w700),

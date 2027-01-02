@@ -1,3 +1,4 @@
+import '../../../../core/extensions/l10n_extension.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -175,7 +176,9 @@ class _VoiceNoteScreenState extends ConsumerState<VoiceNoteScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kaydedilemedi. ${describeError(error)}')),
+        SnackBar(
+          content: Text('Kaydedilemedi. ${describeError(error, context.l10n)}'),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);

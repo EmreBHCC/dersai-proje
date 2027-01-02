@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/auth_input_validator.dart';
 import '../providers/user_session_provider.dart';
+import '../utils/auth_input_error_message.dart';
 import '../utils/auth_navigation.dart';
 import '../widgets/auth_brand_header.dart';
 import '../widgets/auth_footer_link.dart';
@@ -43,7 +45,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       () => AuthInputValidator.password(password),
     ]);
     if (validationError != null) {
-      showAuthMessage(context, validationError);
+      showAuthMessage(context, validationError.message(context.l10n));
       return;
     }
 
@@ -55,10 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
       if (!mounted) return;
       if (result == LogInResult.verificationRequired) {
-        showAuthMessage(
-          context,
-          'Hesabını doğrulaman gerekiyor. E-postana yeni bir kod gönderdik.',
-        );
+        showAuthMessage(context, context.l10n.authLoginVerificationRequired);
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => EmailVerificationScreen(email: email),
@@ -69,7 +68,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       openSignedInHome(context);
     } catch (error) {
       if (!mounted) return;
-      showAuthMessage(context, describeError(error));
+      showAuthMessage(context, describeError(error, context.l10n));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -83,23 +82,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return AuthScreenScaffold(
       children: [
         SizedBox(height: 36.h),
         const AuthBrandHeader(),
         SizedBox(height: 32.h),
-        const AuthScreenTitle(
-          title: 'Tekrar hoş geldin',
-          subtitle: 'Devam etmek için hesabına giriş yap',
+        AuthScreenTitle(
+          title: l10n.authLoginTitle,
+          subtitle: l10n.authLoginSubtitle,
         ),
         SizedBox(height: 36.h),
         AutofillGroup(
           child: Column(
             children: [
               AppTextField(
-                label: 'E-posta',
+                label: l10n.authEmailLabel,
                 controller: _emailController,
-                hintText: 'ornek@mail.com',
+                hintText: l10n.authEmailHint,
                 icon: Icons.mail_outline_rounded,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
@@ -107,9 +108,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               SizedBox(height: 20.h),
               AppTextField(
-                label: 'Şifre',
+                label: l10n.authPasswordLabel,
                 controller: _passwordController,
-                hintText: 'Şifreni gir',
+                hintText: l10n.authLoginPasswordHint,
                 icon: Icons.lock_outline_rounded,
                 obscure: true,
                 textInputAction: TextInputAction.done,
@@ -121,14 +122,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         SizedBox(height: 32.h),
         AuthPrimaryButton(
-          label: _isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap',
+          label: _isLoading ? l10n.authLoginLoading : l10n.authLoginButton,
           onPressed: _logIn,
         ),
         const Spacer(),
         SizedBox(height: 24.h),
         AuthFooterLink(
-          prompt: 'Hesabın yok mu? ',
-          action: 'Kayıt ol',
+          prompt: l10n.authLoginNoAccountPrompt,
+          action: l10n.authLoginSignUpAction,
           onTap: _goToSignup,
         ),
       ],

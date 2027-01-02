@@ -2,6 +2,7 @@ import 'package:dersai/app/theme/app_theme.dart';
 import 'package:dersai/features/notes/domain/note_document.dart';
 import 'package:dersai/features/notes/presentation/widgets/note_reader/note_reader_view.dart';
 import 'package:dersai/features/scanner/presentation/screens/image_source_screen.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +40,12 @@ Future<void> _pump(
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(390, 844),
-      builder: (_, _) => MaterialApp(theme: theme(), home: child),
+      builder: (_, _) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: theme(),
+        home: child,
+      ),
     ),
   );
   for (var i = 0; i < 20; i++) {

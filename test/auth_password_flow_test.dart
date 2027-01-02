@@ -3,6 +3,7 @@ import 'package:dersai/features/auth/domain/auth_input_validator.dart';
 import 'package:dersai/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:dersai/features/auth/presentation/screens/login_screen.dart';
 import 'package:dersai/features/auth/presentation/screens/signup_screen.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -27,6 +28,9 @@ Future<void> _pump(
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+
           theme: brightness == Brightness.light
               ? AppTheme.light(Colors.blue)
               : AppTheme.dark(Colors.blue),
@@ -58,7 +62,7 @@ void main() {
       expect(AuthInputValidator.password('123456'), isNull);
       expect(
         AuthInputValidator.passwordConfirmation('123456', '123457'),
-        'Şifreler eşleşmiyor.',
+        AuthInputError.passwordMismatch,
       );
       expect(
         AuthInputValidator.passwordConfirmation('123456', '123456'),
@@ -69,10 +73,10 @@ void main() {
     test('returns the first failing check', () {
       final error = AuthInputValidator.firstError([
         () => null,
-        () => 'ikinci',
-        () => 'üçüncü',
+        () => AuthInputError.emailInvalid,
+        () => AuthInputError.passwordTooShort,
       ]);
-      expect(error, 'ikinci');
+      expect(error, AuthInputError.emailInvalid);
     });
   });
 

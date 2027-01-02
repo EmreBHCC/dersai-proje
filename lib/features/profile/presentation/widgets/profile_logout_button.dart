@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 
 class ProfileLogoutButton extends StatelessWidget {
   const ProfileLogoutButton({super.key, this.onTap});
@@ -30,7 +31,7 @@ class ProfileLogoutButton extends StatelessWidget {
           border: Border.all(color: appColors.border),
         ),
         child: Text(
-          'Çıkış Yap',
+          context.l10n.profileLogout,
           style: AppTextStyles.buttonLabel(
             AppColors.error,
           ).copyWith(fontSize: 15.sp),

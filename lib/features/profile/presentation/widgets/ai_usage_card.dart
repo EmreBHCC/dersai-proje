@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/network/ai_usage_guard.dart';
 import '../../../../core/providers/ai_usage_providers.dart';
 
@@ -31,20 +32,20 @@ class AiUsageCard extends ConsumerWidget {
         children: [
           _UsageRow(
             icon: Icons.auto_awesome_rounded,
-            label: 'Yapay zeka istekleri',
+            label: context.l10n.profileAiRequests,
             used: usage.countOf(AiUsageKind.request),
             limit: AiUsageNotifier.limitOf(AiUsageKind.request),
           ),
           SizedBox(height: AppSpacing.md),
           _UsageRow(
             icon: Icons.document_scanner_rounded,
-            label: 'Taranan sayfalar',
+            label: context.l10n.profileScannedPages,
             used: usage.countOf(AiUsageKind.image),
             limit: AiUsageNotifier.limitOf(AiUsageKind.image),
           ),
           SizedBox(height: AppSpacing.md),
           Text(
-            'Haklar her gün gece yarısı yenilenir.',
+            context.l10n.profileAiResetNote,
             style: AppTextStyles.metadata(appColors.textTertiary),
           ),
         ],

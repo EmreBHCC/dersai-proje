@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../domain/models/generated_note.dart';
 import '../../domain/models/note_generation_request.dart';
 import '../../domain/models/note_model.dart';
@@ -67,7 +68,9 @@ class _GeneratedNoteScreenState extends ConsumerState<GeneratedNoteScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kaydedilemedi. ${describeError(error)}')),
+        SnackBar(
+          content: Text('Kaydedilemedi. ${describeError(error, context.l10n)}'),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -84,7 +87,7 @@ class _GeneratedNoteScreenState extends ConsumerState<GeneratedNoteScreen> {
         child: generation.when(
           loading: () => const _GenerationProgressView(),
           error: (error, _) => _GenerationErrorView(
-            message: describeError(error),
+            message: describeError(error, context.l10n),
             onRetry: _generate,
           ),
           data: (note) => note == null

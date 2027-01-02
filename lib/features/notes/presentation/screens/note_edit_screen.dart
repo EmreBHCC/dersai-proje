@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/models/note_item.dart';
 import '../providers/note_providers.dart';
@@ -46,7 +47,9 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Kaydedilemedi. ${describeError(error)}')),
+        SnackBar(
+          content: Text('Kaydedilemedi. ${describeError(error, context.l10n)}'),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);

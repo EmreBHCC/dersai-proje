@@ -6,6 +6,7 @@ import 'package:dersai/features/notes/presentation/widgets/voice/voice_level_bar
 import 'package:dersai/features/notes/presentation/widgets/voice/voice_record_button.dart';
 import 'package:dersai/features/notes/presentation/widgets/voice/voice_status_label.dart';
 import 'package:dersai/features/notes/presentation/widgets/voice/voice_transcript_card.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -81,6 +82,9 @@ Future<void> _pump(
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+
           theme: brightness == Brightness.light
               ? AppTheme.light(Colors.blue)
               : AppTheme.dark(Colors.blue),

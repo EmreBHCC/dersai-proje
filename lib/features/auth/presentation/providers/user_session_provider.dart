@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/providers/app_locale_provider.dart';
+import '../../domain/auth_input_validator.dart';
 import '../../domain/models/user_session.dart';
 
 enum SignUpResult { signedIn, verificationRequired }
@@ -124,42 +126,45 @@ class UserSessionNotifier extends Notifier<UserSession?> {
     }
   }
 
-  static AuthException _localize(AuthException error) {
+  AuthException _localize(AuthException error) {
+    final l10n = ref.read(appLocalizationsProvider);
     final message = error.message.toLowerCase();
     final code = error.code;
 
     if (code == 'invalid_credentials' ||
         message.contains('invalid login credentials')) {
-      return const AuthException('E-posta veya şifre hatalı.');
+      return AuthException(l10n.authErrorInvalidCredentials);
     }
     if (code == 'user_already_exists' ||
         message.contains('already registered')) {
-      return const AuthException('Bu e-posta adresiyle zaten bir hesap var.');
+      return AuthException(l10n.authErrorUserExists);
     }
     if (code == 'weak_password' || message.contains('password should be')) {
-      return const AuthException('Şifre en az 6 karakter olmalı.');
+      return AuthException(
+        l10n.authErrorPasswordTooShort(AuthInputValidator.minPasswordLength),
+      );
     }
     if (code == 'otp_expired' || message.contains('token has expired')) {
-      return const AuthException('Kod hatalı ya da süresi dolmuş.');
+      return AuthException(l10n.authErrorCodeInvalid);
     }
     if (code == 'over_email_send_rate_limit' ||
         code == 'over_request_rate_limit' ||
         message.contains('rate limit')) {
-      return const AuthException(
-        'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
-      );
+      return AuthException(l10n.authErrorRateLimited);
     }
     return error;
   }
 
-  static String _nameFromEmail(String email) {
+  String _nameFromEmail(String email) {
     final local = email.trim().split('@').first;
     final words = local
         .split(RegExp(r'[._\-+]+'))
         .where((word) => word.isNotEmpty)
         .map((word) => word[0].toUpperCase() + word.substring(1));
     final joined = words.join(' ');
-    return joined.isEmpty ? 'Öğrenci' : joined;
+    return joined.isEmpty
+        ? ref.read(appLocalizationsProvider).studentFallbackName
+        : joined;
   }
 }
 

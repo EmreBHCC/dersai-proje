@@ -7,6 +7,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../../../../app/theme/theme_mode_provider.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 
 class HomepageHeader extends StatelessWidget {
@@ -34,7 +35,7 @@ class HomepageHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$greeting,',
+                context.l10n.homeGreetingLine(greeting),
                 style: AppTextStyles.greeting(theme.colorScheme.onSurface),
               ),
               Text(
@@ -71,7 +72,9 @@ class _ThemeToggleButton extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: isDark ? 'Aydınlık moda geç' : 'Karanlık moda geç',
+      label: isDark
+          ? context.l10n.homeSwitchToLight
+          : context.l10n.homeSwitchToDark,
       child: PressableScale(
         onTap: () => ref
             .read(themeModeProvider.notifier)

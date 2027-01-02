@@ -5,6 +5,7 @@ import '../../../../app/routes/shell_tab_provider.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../courses/domain/models/course_model.dart';
 import '../../../courses/presentation/mappers/course_display_mapper.dart';
@@ -44,6 +45,7 @@ class HomepageCourses extends ConsumerWidget {
           models,
           noteCounts,
           appColors,
+          context.dates,
           DateTime.now(),
         ),
         onAddCourse: () => _openAddCourse(context, ref),
@@ -60,7 +62,7 @@ class HomepageCourses extends ConsumerWidget {
       error: (error, _) => Padding(
         padding: EdgeInsets.all(AppSpacing.screenPadding),
         child: Text(
-          'Dersler yüklenemedi. ${describeError(error)}',
+          context.l10n.homeCoursesLoadError(describeError(error, context.l10n)),
           textAlign: TextAlign.center,
           style: AppTextStyles.body(appColors.textSecondary),
         ),

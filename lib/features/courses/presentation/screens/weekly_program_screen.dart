@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/turkish_date_formatter.dart';
 import '../../../../core/widgets/cover_art.dart';
 import '../../domain/models/course_model.dart';
@@ -28,7 +29,7 @@ class WeeklyProgramScreen extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Center(
             child: Text(
-              'Dersler yüklenemedi. ${describeError(error)}',
+              'Dersler yüklenemedi. ${describeError(error, context.l10n)}',
               style: AppTextStyles.body(appColors.textSecondary),
             ),
           ),

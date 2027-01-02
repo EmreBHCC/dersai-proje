@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../notes/presentation/providers/note_providers.dart';
 import '../../../notes/presentation/widgets/note_source_sheet.dart';
 import '../../domain/models/course.dart';
@@ -47,8 +48,9 @@ class CourseDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) =>
-                    Text('Notlar yüklenemedi. ${describeError(error)}'),
+                error: (error, _) => Text(
+                  'Notlar yüklenemedi. ${describeError(error, context.l10n)}',
+                ),
               ),
             ],
           ),

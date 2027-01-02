@@ -3,6 +3,7 @@ import 'package:dersai/features/courses/domain/models/course_model.dart';
 import 'package:dersai/features/courses/presentation/providers/add_course_providers.dart';
 import 'package:dersai/features/courses/presentation/screens/add_course_screen.dart';
 import 'package:dersai/features/exams/presentation/screens/add_exam_screen.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -33,6 +34,9 @@ Future<void> _pump(
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+
           theme: brightness == Brightness.light
               ? AppTheme.light(Colors.blue)
               : AppTheme.dark(Colors.blue),

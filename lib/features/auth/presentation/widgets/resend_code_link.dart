@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 
 class ResendCodeLink extends StatefulWidget {
   const ResendCodeLink({
@@ -68,7 +69,7 @@ class _ResendCodeLinkState extends State<ResendCodeLink> {
       behavior: HitTestBehavior.opaque,
       child: Text.rich(
         TextSpan(
-          text: 'Kod gelmedi mi? ',
+          text: context.l10n.authResendPrompt,
           style: TextStyle(
             fontSize: 13.5.sp,
             color: context.appColors.textSecondary,
@@ -76,8 +77,8 @@ class _ResendCodeLinkState extends State<ResendCodeLink> {
           children: [
             TextSpan(
               text: _secondsLeft == 0
-                  ? 'Tekrar gönder'
-                  : 'Tekrar gönder ($_countdownLabel)',
+                  ? context.l10n.authResendAction
+                  : context.l10n.authResendCountdown(_countdownLabel),
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.primary,

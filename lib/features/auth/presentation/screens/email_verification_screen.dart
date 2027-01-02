@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../providers/user_session_provider.dart';
 import '../utils/auth_navigation.dart';
@@ -41,7 +42,7 @@ class _EmailVerificationScreenState
       openSignedInHome(context);
     } catch (error) {
       if (!mounted) return;
-      showAuthMessage(context, describeError(error));
+      showAuthMessage(context, describeError(error, context.l10n));
     } finally {
       if (mounted) setState(() => _isVerifying = false);
     }
@@ -54,7 +55,7 @@ class _EmailVerificationScreenState
           .resendVerificationCode(email: widget.email);
       return true;
     } catch (error) {
-      if (mounted) showAuthMessage(context, describeError(error));
+      if (mounted) showAuthMessage(context, describeError(error, context.l10n));
       return false;
     }
   }
@@ -73,7 +74,7 @@ class _EmailVerificationScreenState
         ),
         SizedBox(height: 20.h),
         Text(
-          'E-postanı doğrula',
+          context.l10n.authVerifyTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 20.sp,
@@ -83,7 +84,7 @@ class _EmailVerificationScreenState
         ),
         SizedBox(height: 6.h),
         Text(
-          'Doğrulama kodu şu adrese gönderildi:',
+          context.l10n.authVerifySentTo,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14.5.sp, color: appColors.textSecondary),
         ),
@@ -104,7 +105,9 @@ class _EmailVerificationScreenState
         const Spacer(),
         SizedBox(height: 20.h),
         AuthPrimaryButton(
-          label: _isVerifying ? 'Doğrulanıyor...' : 'Doğrula ve Devam Et',
+          label: _isVerifying
+              ? context.l10n.authVerifyLoading
+              : context.l10n.authVerifyButton,
           onPressed: _verify,
         ),
       ],

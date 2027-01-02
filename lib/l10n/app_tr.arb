@@ -1,0 +1,344 @@
+{
+  "@@locale": "tr",
+  "commonCancel": "Vazgeç",
+  "commonSeeAll": "Tümü",
+  "commonAdd": "Ekle",
+  "commonToday": "Bugün",
+  "commonTomorrow": "Yarın",
+  "commonYesterday": "Dün",
+  "commonNext": "Devam",
+  "commonStart": "Başla",
+  "commonDaysAgo": "{count} gün önce",
+  "@commonDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDayCount": "{count} gün",
+  "@commonDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonNoteCount": "{count} not",
+  "@commonNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonDayAndTime": "{day}, {time}",
+  "@commonDayAndTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFallbackTitle": "Not",
+  "studentFallbackName": "Öğrenci",
+  "errorConnection": "İnternet bağlantını kontrol edip tekrar dene.",
+  "errorServer": "Sunucuya şu an ulaşılamıyor. Biraz sonra tekrar dene.",
+  "errorGeneric": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+  "navHome": "Anasayfa",
+  "navNotes": "Notlar",
+  "navExams": "Sınavlarım",
+  "navCourses": "Dersler",
+  "navProfile": "Profil",
+  "authEmailLabel": "E-posta",
+  "authEmailHint": "ornek@mail.com",
+  "authPasswordLabel": "Şifre",
+  "authLoginTitle": "Tekrar hoş geldin",
+  "authLoginSubtitle": "Devam etmek için hesabına giriş yap",
+  "authLoginPasswordHint": "Şifreni gir",
+  "authLoginButton": "Giriş Yap",
+  "authLoginLoading": "Giriş yapılıyor...",
+  "authLoginNoAccountPrompt": "Hesabın yok mu? ",
+  "authLoginSignUpAction": "Kayıt ol",
+  "authLoginVerificationRequired": "Hesabını doğrulaman gerekiyor. E-postana yeni bir kod gönderdik.",
+  "authSignupTitle": "Hesap oluştur",
+  "authSignupSubtitle": "Akıllı çalışma asistanına katıl",
+  "authNameLabel": "Ad Soyad",
+  "authNameHint": "Adını gir",
+  "authSignupPasswordHint": "En az {count} karakter",
+  "@authSignupPasswordHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authPasswordConfirmLabel": "Şifre Tekrar",
+  "authPasswordConfirmHint": "Şifreni tekrar gir",
+  "authSignupButton": "Kayıt Ol",
+  "authSignupLoading": "Hesap oluşturuluyor...",
+  "authSignupHaveAccountPrompt": "Zaten hesabın var mı? ",
+  "authSignupLoginAction": "Giriş yap",
+  "authVerifyTitle": "E-postanı doğrula",
+  "authVerifySentTo": "Doğrulama kodu şu adrese gönderildi:",
+  "authVerifyButton": "Doğrula ve Devam Et",
+  "authVerifyLoading": "Doğrulanıyor...",
+  "authResendPrompt": "Kod gelmedi mi? ",
+  "authResendAction": "Tekrar gönder",
+  "authResendCountdown": "Tekrar gönder ({time})",
+  "@authResendCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authLegalPrefix": "Devam ederek ",
+  "authLegalMiddle": "'nı ve ",
+  "authLegalSuffix": "'nı kabul edersin.",
+  "authErrorNameMissing": "Adını ve soyadını gir.",
+  "authErrorEmailMissing": "E-posta adresini gir.",
+  "authErrorEmailInvalid": "Geçerli bir e-posta adresi gir.",
+  "authErrorPasswordMissing": "Şifreni gir.",
+  "authErrorPasswordTooShort": "Şifre en az {count} karakter olmalı.",
+  "@authErrorPasswordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authErrorPasswordMismatch": "Şifreler eşleşmiyor.",
+  "authErrorInvalidCredentials": "E-posta veya şifre hatalı.",
+  "authErrorUserExists": "Bu e-posta adresiyle zaten bir hesap var.",
+  "authErrorCodeInvalid": "Kod hatalı ya da süresi dolmuş.",
+  "authErrorRateLimited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+  "legalPrivacyPolicy": "Gizlilik Politikası",
+  "legalTermsOfUse": "Kullanım Şartları",
+  "onboardingSkip": "Geç",
+  "onboardingContinue": "Devam Et",
+  "onboardingTrackTitle": "Derslerini Tek Yerden Takip Et",
+  "onboardingTrackBody": "Tüm derslerini, notlarını ve ödevlerini tek bir uygulamada düzenli tut.",
+  "onboardingScanTitle": "Notlarını Saniyeler İçinde Tara",
+  "onboardingScanBody": "Kamerayla tarat, Dersai senin için düzenlesin ve özetlesin.",
+  "onboardingAiTitle": "Yapay Zeka ile Daha Hızlı Öğren",
+  "onboardingAiBody": "Konu özetleri ve akıllı hatırlatmalarla çalışma verimini artır.",
+  "homeGreetingMorning": "Günaydın",
+  "homeGreetingAfternoon": "İyi günler",
+  "homeGreetingEvening": "İyi akşamlar",
+  "homeGreetingNight": "İyi geceler",
+  "homeGreetingLine": "{greeting},",
+  "@homeGreetingLine": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodaysCourses": "{count, plural, =0{Bugün dersin yok.} other{Bugün {count} dersin var.}}",
+  "@homeTodaysCourses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSwitchToLight": "Aydınlık moda geç",
+  "homeSwitchToDark": "Karanlık moda geç",
+  "homeQuickAccess": "Hızlı Erişim",
+  "homeScanTitle": "Tara",
+  "homeScanSubtitle": "Fotoğraftan not",
+  "homeVoiceTitle": "Sesli Not",
+  "homeVoiceSubtitle": "Konuş, yazıya dönsün",
+  "homeToolFlashcards": "Kartlar",
+  "homeToolFocus": "Odaklan",
+  "homeToolProgram": "Program",
+  "homeToolGuide": "Rehber",
+  "homeCoursesTitle": "Derslerim",
+  "homeAddCourse": "Ders Ekle",
+  "homeNoCoursesTitle": "Henüz ders eklemedin",
+  "homeNoCoursesSubtitle": "Notların ve sınavların derslere göre düzenlensin.",
+  "homeCoursesLoadError": "Dersler yüklenemedi. {error}",
+  "@homeCoursesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCourseNoSchedule": "Gün eklenmedi",
+  "homeExamsLoadError": "Sınavlar yüklenemedi",
+  "homePullToRefresh": "Yenilemek için ekranı aşağı çek.",
+  "homeNoExamsTitle": "Yaklaşan sınavın yok",
+  "homeNoExamsSubtitle": "Sınavını ekle, sana zamanında hatırlatalım.",
+  "homeExamNoCourse": "Ders belirtilmedi",
+  "homeNextExamLabel": "SIRADAKİ SINAV",
+  "homeRecentNotes": "Son Notlar",
+  "homeNotesLoadError": "Notlar yüklenemedi. {error}",
+  "@homeNotesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoNotes": "Henüz notun yok. Tara ya da Sesli Not ile ilk notunu ekle.",
+  "howItWorksSkip": "Atla",
+  "howItWorksScanTitle": "Defterini tara",
+  "howItWorksScanBody": "Kameranı sayfaya tut. Yazıların otomatik tanınır ve dijital nota dönüşür.",
+  "howItWorksVoiceTitle": "Yazma, konuş",
+  "howItWorksVoiceBody": "Mikrofona dokun ve anlat. Söylediklerin yazıya çevrilir ve seçtiğin derse kaydedilir.",
+  "howItWorksAiTitle": "Yapay zeka toparlasın",
+  "howItWorksAiBody": "Notlarındaki hataları düzeltir, karışık yazıları düzenler ve kısa bir özet çıkarır.",
+  "howItWorksCoursesTitle": "Ders ve sınavların hep yanında",
+  "howItWorksCoursesBody": "Derslerini ekle, notların derse göre toplansın. Yaklaşan sınavın anasayfada görünür.",
+  "howItWorksProgressTitle": "İlerlemeni gör",
+  "howItWorksProgressBody": "Profilinde kaç not aldığını, günlük serini ve hangi derse ne kadar çalıştığını takip et.",
+  "profileDarkMode": "Karanlık Mod",
+  "profileAppTour": "Uygulama Turunu Başlat",
+  "profileWeeklyGoal": "Haftalık Hedef",
+  "profileDailyAi": "Günlük Yapay Zeka Hakkı",
+  "profileSettings": "Ayarlar",
+  "profileLoadError": "Profil yüklenemedi. {error}",
+  "@profileLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileThisWeek": "Bu Hafta",
+  "profileSubjectDistribution": "Derslere Göre Dağılım",
+  "profileRecentActivity": "Son Etkinlik",
+  "profileFocusTime": "Odak Süresi",
+  "profileBadges": "Rozetler",
+  "profileStatTotalNotes": "Toplam\nNot",
+  "profileStatScannedNotes": "Taranan\nNot",
+  "profileStatVoiceNotes": "Sesli\nNot",
+  "profileStatCourses": "Ders",
+  "profileStreakActiveDays": "{count} gün aktif",
+  "@profileStreakActiveDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStreakThisWeek": "bu hafta",
+  "profileStreakNotStarted": "henüz başlamadı",
+  "profileWeekdayMon": "Pt",
+  "profileWeekdayTue": "Sa",
+  "profileWeekdayWed": "Ça",
+  "profileWeekdayThu": "Pe",
+  "profileWeekdayFri": "Cu",
+  "profileWeekdaySat": "Ct",
+  "profileWeekdaySun": "Pz",
+  "profileActivityVoice": "Sesli not eklendi: {title}",
+  "@profileActivityVoice": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileActivityScanned": "\"{title}\" tarandı",
+  "@profileActivityScanned": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileActivityNote": "\"{title}\" notu eklendi",
+  "@profileActivityNote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAiRequests": "Yapay zeka istekleri",
+  "profileScannedPages": "Taranan sayfalar",
+  "profileAiResetNote": "Haklar her gün gece yarısı yenilenir.",
+  "profileAccentColor": "Vurgu Rengi",
+  "profileGoalProgress": "Bu hafta {done} / {goal} not",
+  "@profileGoalProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "profileGoalReached": "Haftalık hedefini tamamladın.",
+  "profileGoalRemaining": "Hedefine ulaşmak için {count} not daha.",
+  "@profileGoalRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLogout": "Çıkış Yap",
+  "profileDeleteAccount": "Hesabı Sil",
+  "profileDeleteTitle": "Hesabını sil",
+  "profileDeleteServerData": "Hesap bilgilerin, notların, derslerin ve sınavların sunucudan kalıcı olarak silinir.",
+  "profileDeleteLocalData": "Bu cihazdaki bilgi kartların, odak istatistiklerin ve ayarların temizlenir.",
+  "profileDeleteIrreversible": "Bu işlem geri alınamaz.",
+  "profileAccountDeleted": "Hesabın silindi.",
+  "badgeFirstNote": "İlk Not",
+  "badgeTenNotes": "10 Not",
+  "badgeFiftyNotes": "50 Not",
+  "badgeFirstScan": "İlk Tarama",
+  "badgeVoiceMaster": "Sesli Usta",
+  "badgePlanner": "Planlı",
+  "badgeCourseCollector": "3 Ders",
+  "badgeGoalReached": "Hedef Tamam",
+  "badgeFocusHour": "Odak Ustası",
+  "accentBlue": "Mavi",
+  "accentPurple": "Mor",
+  "accentGreen": "Yeşil",
+  "accentOrange": "Turuncu",
+  "accentPink": "Pembe",
+  "accentTeal": "Camgöbeği",
+  "aiLimitRequestsReached": "Bugünkü yapay zeka kullanım hakkın doldu ({limit}/{limit}). Yarın yenilenecek.",
+  "@aiLimitRequestsReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aiLimitImagesReached": "Bugünkü görsel tarama hakkın doldu ({limit}/{limit}). Yarın yenilenecek.",
+  "@aiLimitImagesReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aiLimitImagesLeft": "Bugün en fazla {count} sayfa daha tarayabilirsin. Sayfa sayısını azaltıp tekrar dene.",
+  "@aiLimitImagesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonMinutes": "{count} dk",
+  "@commonMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "focusSummaryToday": "Bugün",
+  "focusSummaryWeek": "Bu hafta",
+  "focusSummaryTotal": "Toplam"
+}

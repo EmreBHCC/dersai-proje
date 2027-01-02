@@ -4,6 +4,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../domain/models/focus_summary.dart';
 
 class FocusSummaryCard extends StatelessWidget {
@@ -29,9 +30,18 @@ class FocusSummaryCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _SummaryItem(label: 'Bugün', minutes: summary.todayMinutes),
-          _SummaryItem(label: 'Bu hafta', minutes: summary.weekMinutes),
-          _SummaryItem(label: 'Toplam', minutes: summary.totalMinutes),
+          _SummaryItem(
+            label: context.l10n.focusSummaryToday,
+            minutes: summary.todayMinutes,
+          ),
+          _SummaryItem(
+            label: context.l10n.focusSummaryWeek,
+            minutes: summary.weekMinutes,
+          ),
+          _SummaryItem(
+            label: context.l10n.focusSummaryTotal,
+            minutes: summary.totalMinutes,
+          ),
         ],
       ),
     );
@@ -53,7 +63,7 @@ class _SummaryItem extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '$minutes dk',
+            context.l10n.commonMinutes(minutes),
             style: AppTextStyles.statValue(theme.colorScheme.onSurface),
           ),
           Text(label, style: AppTextStyles.metadata(appColors.textSecondary)),

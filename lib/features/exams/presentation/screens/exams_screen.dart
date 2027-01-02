@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../courses/domain/models/course_model.dart';
 import '../../../courses/presentation/providers/add_course_providers.dart';
 import '../../domain/models/exam.dart';
@@ -107,7 +108,7 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
                     child: Padding(
                       padding: EdgeInsets.all(AppSpacing.screenPadding),
                       child: Text(
-                        'Dersler yüklenemedi. ${describeError(error)}',
+                        'Dersler yüklenemedi. ${describeError(error, context.l10n)}',
                         textAlign: TextAlign.center,
                         style: AppTextStyles.body(appColors.textSecondary),
                       ),
@@ -119,7 +120,7 @@ class _ExamsScreenState extends ConsumerState<ExamsScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(AppSpacing.screenPadding),
                     child: Text(
-                      'Sınavlar yüklenemedi. ${describeError(error)}',
+                      'Sınavlar yüklenemedi. ${describeError(error, context.l10n)}',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.body(appColors.textSecondary),
                     ),

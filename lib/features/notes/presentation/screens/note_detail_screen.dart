@@ -5,6 +5,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../courses/presentation/mappers/course_display_mapper.dart';
 import '../../../courses/presentation/providers/add_course_providers.dart';
@@ -62,7 +63,7 @@ class _NoteDetailScreenState extends ConsumerState<NoteDetailScreen> {
     try {
       await task();
     } catch (error) {
-      if (mounted) _showMessage(describeError(error));
+      if (mounted) _showMessage(describeError(error, context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
