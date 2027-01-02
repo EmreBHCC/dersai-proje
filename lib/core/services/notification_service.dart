@@ -96,6 +96,15 @@ class NotificationService {
     }
   }
 
+  Future<void> cancelAll() async {
+    if (!await _ensureInitialized()) return;
+    try {
+      await _plugin.cancelAll();
+    } on Exception {
+      return;
+    }
+  }
+
   Future<bool> _schedule({
     required int id,
     required String title,
