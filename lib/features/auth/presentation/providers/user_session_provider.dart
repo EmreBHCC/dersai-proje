@@ -8,6 +8,8 @@ enum SignUpResult { signedIn, verificationRequired }
 enum LogInResult { signedIn, verificationRequired }
 
 class UserSessionNotifier extends Notifier<UserSession?> {
+  static const String _deleteAccountFunction = 'delete_own_account';
+
   final _supabase = Supabase.instance.client;
 
   @override
@@ -96,6 +98,12 @@ class UserSessionNotifier extends Notifier<UserSession?> {
 
   Future<void> signOut() async {
     await _supabase.auth.signOut();
+    state = null;
+  }
+
+  Future<void> deleteAccount() async {
+    await _supabase.rpc<void>(_deleteAccountFunction);
+    await _supabase.auth.signOut(scope: SignOutScope.local);
     state = null;
   }
 

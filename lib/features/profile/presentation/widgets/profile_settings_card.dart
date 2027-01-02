@@ -8,6 +8,8 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
 import '../../../../app/theme/theme_mode_provider.dart';
 import '../../../app_tour/presentation/providers/app_tour_providers.dart';
+import '../../../legal/data/legal_documents.dart';
+import '../../../legal/presentation/screens/legal_document_screen.dart';
 import '../../domain/models/settings_entry.dart';
 import '../constants/profile_settings.dart';
 
@@ -45,8 +47,13 @@ class _ProfileSettingsCardState extends ConsumerState<ProfileSettingsCard> {
   }
 
   void _onNavigate(SettingsEntry entry) {
-    if (entry.id == ProfileSettings.appTourId) {
-      ref.read(appTourReplayRequestProvider.notifier).request();
+    switch (entry.id) {
+      case ProfileSettings.appTourId:
+        ref.read(appTourReplayRequestProvider.notifier).request();
+      case ProfileSettings.privacyPolicyId:
+        LegalDocumentScreen.open(context, LegalDocuments.privacyPolicy);
+      case ProfileSettings.termsOfUseId:
+        LegalDocumentScreen.open(context, LegalDocuments.termsOfUse);
     }
   }
 

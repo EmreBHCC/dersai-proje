@@ -15,8 +15,10 @@ import '../constants/profile_settings.dart';
 import '../providers/profile_goal_providers.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/ai_usage_card.dart';
+import '../widgets/delete_account_dialog.dart';
 import '../widgets/profile_accent_card.dart';
 import '../widgets/profile_badges_row.dart';
+import '../widgets/profile_delete_account_button.dart';
 import '../widgets/profile_goal_card.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_logout_button.dart';
@@ -32,6 +34,19 @@ class ProfileScreen extends ConsumerWidget {
 
   void _logout(BuildContext context, WidgetRef ref) {
     ref.read(userSessionProvider.notifier).signOut();
+    _openLogin(context);
+  }
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final deleted = await DeleteAccountDialog.show(context);
+    if (!deleted || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Hesabın silindi.')));
+    _openLogin(context);
+  }
+
+  void _openLogin(BuildContext context) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
@@ -88,6 +103,10 @@ class ProfileScreen extends ConsumerWidget {
                         const ProfileAccentCard(),
                         SizedBox(height: AppSpacing.md),
                         ProfileLogoutButton(onTap: () => _logout(context, ref)),
+                        SizedBox(height: AppSpacing.sm),
+                        ProfileDeleteAccountButton(
+                          onTap: () => _deleteAccount(context),
+                        ),
                       ],
                     ),
             ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../app/theme/app_theme_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/auth_input_validator.dart';
@@ -11,6 +10,7 @@ import '../utils/auth_navigation.dart';
 import '../widgets/auth_back_button.dart';
 import '../widgets/auth_brand_header.dart';
 import '../widgets/auth_footer_link.dart';
+import '../widgets/auth_legal_notice.dart';
 import '../widgets/auth_primary_button.dart';
 import '../widgets/auth_screen_scaffold.dart';
 import '../widgets/auth_screen_title.dart';
@@ -84,9 +84,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final appColors = context.appColors;
-
     return AuthScreenScaffold(
       children: [
         const AuthBackButton(),
@@ -147,19 +144,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           ),
         ),
         SizedBox(height: 14.h),
-        Text.rich(
-          TextSpan(
-            text: 'Devam ederek ',
-            style: TextStyle(fontSize: 12.5.sp, color: appColors.textTertiary),
-            children: [
-              TextSpan(
-                text: 'Kullanım Şartları',
-                style: TextStyle(color: theme.colorScheme.primary),
-              ),
-              const TextSpan(text: '\'nı kabul edersin.'),
-            ],
-          ),
-        ),
+        const AuthLegalNotice(),
         const Spacer(),
         SizedBox(height: 20.h),
         AuthPrimaryButton(
