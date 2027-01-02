@@ -7,6 +7,7 @@ import '../../../../app/theme/app_shadows.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../core/widgets/skeleton_box.dart';
 import '../../../exams/domain/models/exam_model.dart';
@@ -32,15 +33,15 @@ class NextExamPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       error: (_, _) => _NextExamContent(
-        title: 'Sınavlar yüklenemedi',
-        subtitle: 'Yenilemek için ekranı aşağı çek.',
+        title: context.l10n.homeExamsLoadError,
+        subtitle: context.l10n.homePullToRefresh,
         onTap: () => onTap(null),
       ),
       data: (value) {
         if (value == null) {
           return _NextExamContent(
-            title: 'Yaklaşan sınavın yok',
-            subtitle: 'Sınavını ekle, sana zamanında hatırlatalım.',
+            title: context.l10n.homeNoExamsTitle,
+            subtitle: context.l10n.homeNoExamsSubtitle,
             badge: const _CountdownBadge(icon: Icons.add_rounded),
             onTap: () => onTap(null),
           );
@@ -49,9 +50,9 @@ class NextExamPanel extends StatelessWidget {
         final days = daysUntil(value.tarihSaat, DateTime.now());
         return _NextExamContent(
           title: value.sinavAdi,
-          subtitle: course ?? 'Ders belirtilmedi',
-          schedule: examScheduleLabel(value.tarihSaat),
-          badge: _CountdownBadge(label: countdownLabel(days)),
+          subtitle: course ?? context.l10n.homeExamNoCourse,
+          schedule: examScheduleLabel(value.tarihSaat, context.dates),
+          badge: _CountdownBadge(label: countdownLabel(days, context.l10n)),
           onTap: () => onTap(value),
         );
       },
@@ -107,7 +108,7 @@ class _NextExamContent extends StatelessWidget {
                       ),
                       SizedBox(width: 6.w),
                       Text(
-                        'SIRADAKİ SINAV',
+                        context.l10n.homeNextExamLabel,
                         style: AppTextStyles.metadata(labelColor).copyWith(
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,

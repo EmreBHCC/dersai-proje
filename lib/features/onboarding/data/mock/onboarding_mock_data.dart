@@ -1,26 +1,24 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/onboarding_page_data.dart';
 
 abstract final class OnboardingMockData {
-  static const List<OnboardingPageData> pages = [
+  static List<OnboardingPageData> pages(AppLocalizations l10n) => [
     OnboardingPageData(
       icon: Icons.menu_book_rounded,
-      title: 'Derslerini Tek Yerden Takip Et',
-      description:
-          'Tüm derslerini, notlarını ve ödevlerini tek bir uygulamada düzenli tut.',
+      title: l10n.onboardingTrackTitle,
+      description: l10n.onboardingTrackBody,
     ),
     OnboardingPageData(
       icon: Icons.document_scanner_rounded,
-      title: 'Notlarını Saniyeler İçinde Tara',
-      description:
-          'Kamerayla tarat, Dersai senin için düzenlesin ve özetlesin.',
+      title: l10n.onboardingScanTitle,
+      description: l10n.onboardingScanBody,
     ),
     OnboardingPageData(
       icon: Icons.auto_awesome_rounded,
-      title: 'Yapay Zeka ile Daha Hızlı Öğren',
-      description:
-          'Konu özetleri ve akıllı hatırlatmalarla çalışma verimini artır.',
+      title: l10n.onboardingAiTitle,
+      description: l10n.onboardingAiBody,
     ),
   ];
 }

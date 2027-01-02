@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton_box.dart';
@@ -26,8 +27,8 @@ class RecentNotesSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
           child: SectionHeader(
-            title: 'Son Notlar',
-            actionLabel: onSeeAll == null ? null : 'Tümü',
+            title: context.l10n.homeRecentNotes,
+            actionLabel: onSeeAll == null ? null : context.l10n.commonSeeAll,
             onActionTap: onSeeAll,
           ),
         ),
@@ -35,14 +36,13 @@ class RecentNotesSection extends StatelessWidget {
         notes.when(
           loading: () => const _RecentNotesSkeleton(),
           error: (error, _) => _RecentNotesMessage(
-            message: 'Notlar yüklenemedi. ${describeError(error)}',
+            message: context.l10n.homeNotesLoadError(
+              describeError(error, context.l10n),
+            ),
           ),
           data: (items) {
             if (items.isEmpty) {
-              return const _RecentNotesMessage(
-                message:
-                    'Henüz notun yok. Tara ya da Sesli Not ile ilk notunu ekle.',
-              );
+              return _RecentNotesMessage(message: context.l10n.homeNoNotes);
             }
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,

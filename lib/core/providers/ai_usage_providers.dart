@@ -4,6 +4,7 @@ import '../constants/ai_usage_limits.dart';
 import '../network/ai_usage_guard.dart';
 import '../network/llm_exception.dart';
 import '../services/ai_usage_store.dart';
+import 'app_locale_provider.dart';
 import 'shared_preferences_providers.dart';
 
 final aiUsageStoreProvider = Provider<AiUsageStore>((ref) {
@@ -39,18 +40,15 @@ class AiUsageNotifier extends Notifier<AiUsageSnapshot>
     final left = remaining(kind);
     if (amount <= left) return;
 
+    final l10n = ref.read(appLocalizationsProvider);
     throw LlmException(switch (kind) {
-      AiUsageKind.request =>
-        'Bugünkü yapay zeka kullanım hakkın doldu '
-            '(${AiUsageLimits.dailyRequests}/${AiUsageLimits.dailyRequests}). '
-            'Yarın yenilenecek.',
-      AiUsageKind.image when left == 0 =>
-        'Bugünkü görsel tarama hakkın doldu '
-            '(${AiUsageLimits.dailyImages}/${AiUsageLimits.dailyImages}). '
-            'Yarın yenilenecek.',
-      AiUsageKind.image =>
-        'Bugün en fazla $left sayfa daha tarayabilirsin. '
-            'Sayfa sayısını azaltıp tekrar dene.',
+      AiUsageKind.request => l10n.aiLimitRequestsReached(
+        AiUsageLimits.dailyRequests,
+      ),
+      AiUsageKind.image when left == 0 => l10n.aiLimitImagesReached(
+        AiUsageLimits.dailyImages,
+      ),
+      AiUsageKind.image => l10n.aiLimitImagesLeft(left),
     });
   }
 

@@ -4,6 +4,7 @@ import 'package:dersai/features/legal/data/legal_documents.dart';
 import 'package:dersai/features/legal/presentation/screens/legal_document_screen.dart';
 import 'package:dersai/features/profile/presentation/providers/account_deletion_provider.dart';
 import 'package:dersai/features/profile/presentation/widgets/delete_account_dialog.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,6 +45,9 @@ Future<void> _pump(
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+
           theme: brightness == Brightness.light
               ? AppTheme.light(Colors.blue)
               : AppTheme.dark(Colors.blue),

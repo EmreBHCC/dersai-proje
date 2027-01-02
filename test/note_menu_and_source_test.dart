@@ -1,6 +1,7 @@
 import 'package:dersai/app/theme/app_theme.dart';
 import 'package:dersai/features/notes/presentation/widgets/note_actions_menu.dart';
 import 'package:dersai/features/notes/presentation/widgets/note_source_sheet.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,8 +13,12 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(390, 844),
-      builder: (_, _) =>
-          MaterialApp(theme: AppTheme.light(Colors.blue), home: home),
+      builder: (_, _) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light(Colors.blue),
+        home: home,
+      ),
     ),
   );
   await tester.pump();

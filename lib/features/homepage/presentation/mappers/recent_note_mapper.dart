@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme_extension.dart';
-import '../../../../core/utils/turkish_date_formatter.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../courses/domain/models/course_model.dart';
 import '../../../courses/presentation/mappers/course_display_mapper.dart';
 import '../../../notes/domain/note_title.dart';
@@ -11,6 +11,8 @@ List<RecentNote> toRecentNotes(
   List<Map<String, dynamic>> rows,
   Map<String, CourseModel> coursesById,
   AppThemeExtension appColors,
+  AppDateFormatter dates,
+  String fallbackTitle,
   DateTime now,
 ) {
   return rows.map((row) {
@@ -23,9 +25,9 @@ List<RecentNote> toRecentNotes(
 
     return RecentNote(
       id: id,
-      title: title.isEmpty ? 'Not' : title,
+      title: title.isEmpty ? fallbackTitle : title,
       typeIcon: typeIcon,
-      dayLabel: TurkishDateFormatter.relativeDay(createdAt, now),
+      dayLabel: dates.relativeDay(createdAt, now),
       courseName: subjectId == null ? null : coursesById[subjectId]?.dersAdi,
       accentColor: courseColorFor(subjectId ?? id, appColors),
     );

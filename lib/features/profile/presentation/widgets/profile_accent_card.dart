@@ -7,6 +7,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 
 class ProfileAccentCard extends ConsumerWidget {
   const ProfileAccentCard({super.key});
@@ -30,7 +31,7 @@ class ProfileAccentCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Vurgu Rengi',
+            context.l10n.profileAccentColor,
             style: AppTextStyles.cardTitle(theme.colorScheme.onSurface),
           ),
           SizedBox(height: AppSpacing.md),
@@ -39,6 +40,7 @@ class ProfileAccentCard extends ConsumerWidget {
             children: [
               for (final option in AccentOptions.all)
                 _AccentDot(
+                  label: option.labelOf(context.l10n),
                   color: isDark ? option.dark : option.light,
                   selected: option.id == selected.id,
                   onTap: () =>
@@ -54,35 +56,42 @@ class ProfileAccentCard extends ConsumerWidget {
 
 class _AccentDot extends StatelessWidget {
   const _AccentDot({
+    required this.label,
     required this.color,
     required this.selected,
     required this.onTap,
   });
 
+  final String label;
   final Color color;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40.w,
-        height: 40.w,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: selected
-              ? Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 2.5,
-                )
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 40.w,
+          height: 40.w,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: selected
+                ? Border.all(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    width: 2.5,
+                  )
+                : null,
+          ),
+          child: selected
+              ? Icon(Icons.check_rounded, size: 20.sp, color: Colors.white)
               : null,
         ),
-        child: selected
-            ? Icon(Icons.check_rounded, size: 20.sp, color: Colors.white)
-            : null,
       ),
     );
   }

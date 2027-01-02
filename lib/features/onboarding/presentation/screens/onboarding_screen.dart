@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../providers/onboarding_providers.dart';
 import '../widgets/onboarding_dot_indicator.dart';
@@ -66,7 +67,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: TextButton(
                   onPressed: isLastPage ? null : _goToLogin,
                   child: Text(
-                    'Geç',
+                    context.l10n.onboardingSkip,
                     style: AppTextStyles.buttonLabel(
                       isLastPage ? Colors.transparent : appColors.textSecondary,
                     ),
@@ -109,7 +110,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    isLastPage ? 'Başla' : 'Devam Et',
+                    isLastPage
+                        ? context.l10n.commonStart
+                        : context.l10n.onboardingContinue,
                     style: AppTextStyles.buttonLabel(Colors.white),
                   ),
                 ),

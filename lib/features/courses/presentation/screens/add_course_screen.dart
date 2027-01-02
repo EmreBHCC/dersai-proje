@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/utils/turkish_date_formatter.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -91,9 +92,9 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(describeError(error))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(describeError(error, context.l10n))),
+      );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

@@ -1,4 +1,5 @@
-import '../../../../core/utils/turkish_date_formatter.dart';
+import '../../../../core/utils/app_date_formatter.dart';
+import '../../../../l10n/app_localizations.dart';
 
 int daysUntil(DateTime date, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
@@ -6,15 +7,13 @@ int daysUntil(DateTime date, DateTime now) {
   return target.difference(today).inDays;
 }
 
-String countdownLabel(int days) {
-  if (days <= 0) return 'Bugün';
-  if (days == 1) return 'Yarın';
-  return '$days gün';
+String countdownLabel(int days, AppLocalizations l10n) {
+  if (days <= 0) return l10n.commonToday;
+  if (days == 1) return l10n.commonTomorrow;
+  return l10n.commonDayCount(days);
 }
 
-String examScheduleLabel(DateTime date) {
-  final hour = date.hour.toString().padLeft(2, '0');
-  final minute = date.minute.toString().padLeft(2, '0');
-  return '${date.day} ${TurkishDateFormatter.monthName(date)} · '
-      '${TurkishDateFormatter.weekdayName(date)} · $hour:$minute';
+String examScheduleLabel(DateTime date, AppDateFormatter dates) {
+  return '${dates.monthDay(date)} · ${dates.weekdayName(date)} · '
+      '${dates.time(date)}';
 }

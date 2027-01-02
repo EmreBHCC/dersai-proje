@@ -5,6 +5,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/models/course.dart';
 import '../mappers/course_display_mapper.dart';
@@ -162,7 +163,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(AppSpacing.screenPadding),
                     child: Text(
-                      'Dersler yüklenemedi. ${describeError(error)}',
+                      'Dersler yüklenemedi. ${describeError(error, context.l10n)}',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.body(appColors.textSecondary),
                     ),

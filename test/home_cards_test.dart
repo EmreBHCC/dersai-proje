@@ -3,6 +3,7 @@ import 'package:dersai/features/homepage/domain/models/course.dart';
 import 'package:dersai/features/homepage/domain/models/recent_note.dart';
 import 'package:dersai/features/homepage/presentation/widgets/courses_section.dart';
 import 'package:dersai/features/homepage/presentation/widgets/recent_notes_section.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -48,6 +49,9 @@ Future<void> _pump(WidgetTester tester, double textScale) async {
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
         builder: (_, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+
           theme: AppTheme.light(Colors.blue),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(

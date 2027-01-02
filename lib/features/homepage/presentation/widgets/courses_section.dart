@@ -5,6 +5,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/skeleton_box.dart';
@@ -84,8 +85,8 @@ class _CoursesSectionFrame extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
           child: SectionHeader(
-            title: 'Derslerim',
-            actionLabel: onSeeAll == null ? null : 'Tümü',
+            title: context.l10n.homeCoursesTitle,
+            actionLabel: onSeeAll == null ? null : context.l10n.commonSeeAll,
             onActionTap: onSeeAll,
           ),
         ),
@@ -157,7 +158,10 @@ class _AddCourseCard extends StatelessWidget {
               child: Icon(Icons.add_rounded, size: 24.sp, color: primary),
             ),
             SizedBox(height: AppSpacing.sm),
-            Text('Ders Ekle', style: AppTextStyles.cardTitle(primary)),
+            Text(
+              context.l10n.homeAddCourse,
+              style: AppTextStyles.cardTitle(primary),
+            ),
           ],
         ),
       ),
@@ -205,19 +209,22 @@ class _EmptyCoursesCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Henüz ders eklemedin',
+                  context.l10n.homeNoCoursesTitle,
                   style: AppTextStyles.cardTitle(theme.colorScheme.onSurface),
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Notların ve sınavların derslere göre düzenlensin.',
+                  context.l10n.homeNoCoursesSubtitle,
                   style: AppTextStyles.metadata(appColors.textSecondary),
                 ),
               ],
             ),
           ),
           SizedBox(width: AppSpacing.sm),
-          FilledButton(onPressed: onAddCourse, child: const Text('Ekle')),
+          FilledButton(
+            onPressed: onAddCourse,
+            child: Text(context.l10n.commonAdd),
+          ),
         ],
       ),
     );

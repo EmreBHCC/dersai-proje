@@ -5,6 +5,8 @@ import 'package:dersai/core/providers/ai_usage_providers.dart';
 import 'package:dersai/core/providers/shared_preferences_providers.dart';
 import 'package:dersai/core/services/ai_usage_store.dart';
 import 'package:dersai/features/homepage/presentation/mappers/greeting_mapper.dart';
+import 'package:dersai/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,7 +24,10 @@ Future<ProviderContainer> _container(Map<String, Object> values) async {
 void main() {
   group('greetingFor', () {
     test('follows the time of day', () {
-      String at(int hour) => greetingFor(DateTime(2026, 1, 1, hour));
+      String at(int hour) => greetingFor(
+        DateTime(2026, 1, 1, hour),
+        lookupAppLocalizations(const Locale('tr')),
+      );
 
       expect(at(4), 'İyi geceler');
       expect(at(5), 'Günaydın');

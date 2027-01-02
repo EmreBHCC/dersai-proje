@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/cover_art.dart';
 import '../../domain/models/flashcard_deck.dart';
@@ -45,9 +46,9 @@ class _FlashcardDecksScreenState extends ConsumerState<FlashcardDecksScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(describeError(error))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(describeError(error, context.l10n))),
+      );
     } finally {
       if (mounted) setState(() => _generating = false);
     }

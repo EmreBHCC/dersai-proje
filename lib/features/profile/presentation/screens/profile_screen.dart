@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../auth/presentation/providers/user_session_provider.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
 import '../../../homepage/presentation/providers/homepage_providers.dart';
@@ -42,7 +43,7 @@ class ProfileScreen extends ConsumerWidget {
     if (!deleted || !context.mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Hesabın silindi.')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.profileAccountDeleted)));
     _openLogin(context);
   }
 
@@ -58,7 +59,8 @@ class ProfileScreen extends ConsumerWidget {
     final profileAsync = ref.watch(userProfileProvider);
     final fullName = ref.watch(userFullNameProvider);
     final profile =
-        profileAsync.valueOrNull ?? buildProfilePlaceholder(fullName);
+        profileAsync.valueOrNull ??
+        buildProfilePlaceholder(fullName, context.l10n);
     final theme = Theme.of(context);
     final headerColor = theme.brightness == Brightness.dark
         ? theme.colorScheme.surface
@@ -82,22 +84,24 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       children: [
                         const _WeeklyStreakSection(),
-                        const _ProfileSection(
-                          title: 'Haftalık Hedef',
-                          child: ProfileGoalCard(),
+                        _ProfileSection(
+                          title: context.l10n.profileWeeklyGoal,
+                          child: const ProfileGoalCard(),
                         ),
                         const _FocusSection(),
-                        const _ProfileSection(
-                          title: 'Günlük Yapay Zeka Hakkı',
-                          child: AiUsageCard(),
+                        _ProfileSection(
+                          title: context.l10n.profileDailyAi,
+                          child: const AiUsageCard(),
                         ),
                         const _SubjectDistributionSection(),
                         const _BadgesSection(),
                         const _RecentActivitySection(),
-                        const ProfileSectionLabel(title: 'Ayarlar'),
+                        ProfileSectionLabel(
+                          title: context.l10n.profileSettings,
+                        ),
                         SizedBox(height: AppSpacing.sm + 2.h),
-                        const ProfileSettingsCard(
-                          entries: ProfileSettings.entries,
+                        ProfileSettingsCard(
+                          entries: ProfileSettings.entries(context.l10n),
                         ),
                         SizedBox(height: AppSpacing.sm + 2.h),
                         const ProfileAccentCard(),
@@ -128,7 +132,7 @@ class _ProfileError extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.screenPadding),
         child: Text(
-          'Profil yüklenemedi. ${describeError(error)}',
+          context.l10n.profileLoadError(describeError(error, context.l10n)),
           textAlign: TextAlign.center,
           style: AppTextStyles.body(context.appColors.textSecondary),
         ),
@@ -165,7 +169,7 @@ class _WeeklyStreakSection extends ConsumerWidget {
     if (streak == null) return const SizedBox.shrink();
 
     return _ProfileSection(
-      title: 'Bu Hafta',
+      title: context.l10n.profileThisWeek,
       child: WeeklyStreakCard(streak: streak),
     );
   }
@@ -180,7 +184,7 @@ class _SubjectDistributionSection extends ConsumerWidget {
     if (subjects == null || subjects.isEmpty) return const SizedBox.shrink();
 
     return _ProfileSection(
-      title: 'Derslere Göre Dağılım',
+      title: context.l10n.profileSubjectDistribution,
       child: SubjectDistributionCard(subjects: subjects),
     );
   }
@@ -197,7 +201,7 @@ class _RecentActivitySection extends ConsumerWidget {
     }
 
     return _ProfileSection(
-      title: 'Son Etkinlik',
+      title: context.l10n.profileRecentActivity,
       child: RecentActivityCard(activities: activities),
     );
   }
@@ -209,7 +213,7 @@ class _FocusSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return _ProfileSection(
-      title: 'Odak Süresi',
+      title: context.l10n.profileFocusTime,
       child: FocusSummaryCard(summary: ref.watch(focusSummaryProvider)),
     );
   }
@@ -221,7 +225,7 @@ class _BadgesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return _ProfileSection(
-      title: 'Rozetler',
+      title: context.l10n.profileBadges,
       child: ProfileBadgesRow(badges: ref.watch(profileBadgesProvider)),
     );
   }

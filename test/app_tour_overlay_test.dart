@@ -1,6 +1,7 @@
 import 'package:dersai/app/theme/app_theme.dart';
 import 'package:dersai/features/app_tour/domain/models/app_tour_step.dart';
 import 'package:dersai/features/app_tour/presentation/widgets/app_tour_overlay.dart';
+import 'package:dersai/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,9 @@ Future<void> _pumpHost(WidgetTester tester) async {
     ScreenUtilInit(
       designSize: const Size(390, 844),
       builder: (_, _) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+
         theme: AppTheme.light(Colors.blue),
         home: Builder(
           builder: (context) => Scaffold(

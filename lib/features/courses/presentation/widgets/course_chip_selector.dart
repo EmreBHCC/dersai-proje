@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../../../../core/utils/error_messages.dart';
 import '../../../../core/widgets/pressable_scale.dart';
 import '../../../../core/widgets/skeleton_box.dart';
@@ -57,7 +58,7 @@ class CourseChipSelector extends ConsumerWidget {
             error: (error, _) => Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Dersler yüklenemedi. ${describeError(error)}',
+                'Dersler yüklenemedi. ${describeError(error, context.l10n)}',
                 style: AppTextStyles.body(appColors.textSecondary),
               ),
             ),

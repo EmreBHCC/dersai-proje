@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 import '../providers/profile_goal_providers.dart';
 
 class ProfileGoalCard extends ConsumerWidget {
@@ -35,7 +36,7 @@ class ProfileGoalCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Bu hafta $done / $goal not',
+                  context.l10n.profileGoalProgress(done, goal),
                   style: AppTextStyles.cardTitle(theme.colorScheme.onSurface),
                 ),
               ),
@@ -67,8 +68,10 @@ class ProfileGoalCard extends ConsumerWidget {
           SizedBox(height: 6.h),
           Text(
             progress?.isReached == true
-                ? 'Haftalık hedefini tamamladın.'
-                : 'Hedefine ulaşmak için ${(goal - done).clamp(0, goal)} not daha.',
+                ? context.l10n.profileGoalReached
+                : context.l10n.profileGoalRemaining(
+                    (goal - done).clamp(0, goal),
+                  ),
             style: AppTextStyles.metadata(appColors.textSecondary),
           ),
         ],

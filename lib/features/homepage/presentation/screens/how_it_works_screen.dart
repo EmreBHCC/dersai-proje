@@ -5,6 +5,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme_extension.dart';
+import '../../../../core/extensions/l10n_extension.dart';
 
 class _GuidePage {
   const _GuidePage({
@@ -29,63 +30,61 @@ class HowItWorksScreen extends StatefulWidget {
 
 class _HowItWorksScreenState extends State<HowItWorksScreen>
     with SingleTickerProviderStateMixin {
-  static const List<_GuidePage> _pages = [
-    _GuidePage(
-      icon: Icons.camera_alt_rounded,
-      title: 'Defterini tara',
-      description:
-          'Kameranı sayfaya tut. Yazıların otomatik tanınır ve dijital nota dönüşür.',
-      chips: [
-        Icons.description_rounded,
-        Icons.text_fields_rounded,
-        Icons.auto_awesome_rounded,
-      ],
-    ),
-    _GuidePage(
-      icon: Icons.mic_rounded,
-      title: 'Yazma, konuş',
-      description:
-          'Mikrofona dokun ve anlat. Söylediklerin yazıya çevrilir ve seçtiğin derse kaydedilir.',
-      chips: [
-        Icons.graphic_eq_rounded,
-        Icons.subject_rounded,
-        Icons.check_circle_rounded,
-      ],
-    ),
-    _GuidePage(
-      icon: Icons.auto_awesome_rounded,
-      title: 'Yapay zeka toparlasın',
-      description:
-          'Notlarındaki hataları düzeltir, karışık yazıları düzenler ve kısa bir özet çıkarır.',
-      chips: [
-        Icons.spellcheck_rounded,
-        Icons.summarize_rounded,
-        Icons.lightbulb_outline_rounded,
-      ],
-    ),
-    _GuidePage(
-      icon: Icons.menu_book_rounded,
-      title: 'Ders ve sınavların hep yanında',
-      description:
-          'Derslerini ekle, notların derse göre toplansın. Yaklaşan sınavın anasayfada görünür.',
-      chips: [
-        Icons.event_note_rounded,
-        Icons.folder_rounded,
-        Icons.alarm_rounded,
-      ],
-    ),
-    _GuidePage(
-      icon: Icons.trending_up_rounded,
-      title: 'İlerlemeni gör',
-      description:
-          'Profilinde kaç not aldığını, günlük serini ve hangi derse ne kadar çalıştığını takip et.',
-      chips: [
-        Icons.bar_chart_rounded,
-        Icons.emoji_events_rounded,
-        Icons.local_fire_department_rounded,
-      ],
-    ),
-  ];
+  List<_GuidePage> get _pages {
+    final l10n = context.l10n;
+    return [
+      _GuidePage(
+        icon: Icons.camera_alt_rounded,
+        title: l10n.howItWorksScanTitle,
+        description: l10n.howItWorksScanBody,
+        chips: [
+          Icons.description_rounded,
+          Icons.text_fields_rounded,
+          Icons.auto_awesome_rounded,
+        ],
+      ),
+      _GuidePage(
+        icon: Icons.mic_rounded,
+        title: l10n.howItWorksVoiceTitle,
+        description: l10n.howItWorksVoiceBody,
+        chips: [
+          Icons.graphic_eq_rounded,
+          Icons.subject_rounded,
+          Icons.check_circle_rounded,
+        ],
+      ),
+      _GuidePage(
+        icon: Icons.auto_awesome_rounded,
+        title: l10n.howItWorksAiTitle,
+        description: l10n.howItWorksAiBody,
+        chips: [
+          Icons.spellcheck_rounded,
+          Icons.summarize_rounded,
+          Icons.lightbulb_outline_rounded,
+        ],
+      ),
+      _GuidePage(
+        icon: Icons.menu_book_rounded,
+        title: l10n.howItWorksCoursesTitle,
+        description: l10n.howItWorksCoursesBody,
+        chips: [
+          Icons.event_note_rounded,
+          Icons.folder_rounded,
+          Icons.alarm_rounded,
+        ],
+      ),
+      _GuidePage(
+        icon: Icons.trending_up_rounded,
+        title: l10n.howItWorksProgressTitle,
+        description: l10n.howItWorksProgressBody,
+        chips: [
+          Icons.bar_chart_rounded,
+          Icons.emoji_events_rounded,
+          Icons.local_fire_department_rounded,
+        ],
+      ),
+    ];
+  }
 
   final PageController _pageController = PageController();
   late final AnimationController _float = AnimationController(
@@ -235,7 +234,7 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
-                        'Atla',
+                        context.l10n.howItWorksSkip,
                         style: AppTextStyles.body(appColors.textSecondary),
                       ),
                     )
@@ -316,7 +315,9 @@ class _HowItWorksScreenState extends State<HowItWorksScreen>
                     ),
                   ),
                   child: Text(
-                    _isLast ? 'Başla' : 'Devam',
+                    _isLast
+                        ? context.l10n.commonStart
+                        : context.l10n.commonNext,
                     style: AppTextStyles.buttonLabel(Colors.white),
                   ),
                 ),
